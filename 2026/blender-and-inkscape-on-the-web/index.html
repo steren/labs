@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Porting Blender and Inkscape to the Web</title>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <meta name="color-scheme" content="light dark">
+  <meta name="view-transition" content="same-origin">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Porting two heavyweight open-source C++ creative apps to run 100% locally in the browser with WebAssembly and WebGPU: BlendWeb (Blender) and Inkweb (Inkscape).">
+  <meta name="author" content="Steren">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@steren">
+  <meta name="twitter:title" content="Porting Blender and Inkscape to the Web">
+  <meta name="twitter:image" content="https://labs.steren.fr/2026/blender-and-inkscape-on-the-web/title.png">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Porting Blender and Inkscape to the Web">
+  <meta property="og:image" content="https://labs.steren.fr/2026/blender-and-inkscape-on-the-web/title.png">
+  <meta property="og:description" content="Porting two heavyweight open-source C++ creative apps to run 100% locally in the browser with WebAssembly and WebGPU: BlendWeb (Blender) and Inkweb (Inkscape).">
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "Article",
+    "author": "Steren Giannini",
+    "name": "Porting Blender and Inkscape to the Web",
+    "headline": "Porting Blender and Inkscape to the Web",
+    "description": "Porting two heavyweight open-source C++ creative apps to run 100% locally in the browser with WebAssembly and WebGPU: BlendWeb (Blender) and Inkweb (Inkscape).",
+    "image": "https://labs.steren.fr/2026/blender-and-inkscape-on-the-web/title.png",
+    "datePublished": "2026-11-29T00:00:00Z"
+  }
+  </script>
+</head>
+<body>
+<header>
+  <h1><a href="/" rel="home">Steren's labs</a></h1>
+</header>
+<main role="main">
+  <article>
+    <header>
+      <h2>Porting Blender and Inkscape to the Web</h2>
+      <span>
+        <time datetime="2026-11-29T00:00:00Z">2026-11-29</time>
+      </span>
+    </header>
+
+    <p><a href="https://www.blender.org/">Blender</a> and <a href="https://inkscape.org/">Inkscape</a> are two of the crown jewels of open-source creative software—massive native C++ codebases built over decades for desktop operating systems. As part of <a href="https://client-side.app/">client-side.app</a>, I ported both to run 100% locally in the browser with WebAssembly: <strong>BlendWeb</strong> (<a href="https://blendweb.client-side.app/">blendweb.client-side.app</a>, <a href="https://github.com/client-side-apps/blender-web">GitHub</a>) and <strong>Inkweb</strong> (<a href="https://inkweb.client-side.app/">inkweb.client-side.app</a>, <a href="https://github.com/client-side-apps/inkscape-web">GitHub</a>).</p>
+
+    <figure>
+      <img src="icon.svg" alt="Browser window displaying the BlendWeb orange isometric cube-prism icon on the left and the Inkweb obsidian fountain pen nib and Bezier curve icon on the right." width="320" height="320" class="icon"/>
+      <figcaption>BlendWeb (port of Blender) and Inkweb (port of Inkscape) running side-by-side in the browser.</figcaption>
+    </figure>
+
+    <p>What made tackling both projects together especially interesting is how differently their architectures map to the web platform. Blender draws its entire interface itself onto a GPU surface with no OS widget toolkit, so you can compile the whole C++ app—UI and all—straight to WebAssembly and swap in browser windowing and WebGPU backends. Inkscape's desktop UI is built on GTK, which does not map cleanly onto a browser canvas, so the better split is compiling Inkscape's real C++ vector engine to WebAssembly in a Web Worker and building a lightweight web UI around it.</p>
+
+    <h3>BlendWeb: Blender on WebAssembly and WebGPU</h3>
+
+    <p><strong>BlendWeb</strong> compiles Blender's C++ core, Python runtime, and full GPU-drawn interface via Emscripten (94 MB stripped <code>blender.wasm</code> plus 58 MB <code>blender.data</code>) and adds two new browser backends:</p>
+
+    <ul>
+      <li><strong>A full WebGPU backend</strong> (<code>source/blender/gpu/webgpu/</code>, ~7,500 lines of C++): Translates Blender's GLSL/BSL shaders through SPIR-V and Naga into WGSL at runtime. Getting Workbench and EEVEE to validate cleanly required flattening named interface blocks, switching integer object-ID reads for selection outlines to clamped <code>texelFetch</code>, adding stencil state, subpass transitions for deferred GBuffer passes, mipmap generation, storage texture format promotion, GPU-side shadow copies for aliased read/write storage buffers, and adapting EEVEE compute and vertex shaders to WGSL rules.</li>
+      <li><strong>Workbench, EEVEE, and Cycles CPU</strong>: Both Workbench and EEVEE (Material Preview and Rendered viewports) run on WebGPU. Cycles CPU runs single-threaded in WebAssembly—avoiding Emscripten pthreads and <code>COOP</code>/<code>COEP</code> header requirements—by stepping progressive path-trace samples on the main loop.</li>
+      <li><strong>Single-canvas browser UX</strong>: <code>GHOST_SystemWeb</code> bridges browser pointer, keyboard, and drag-and-drop events into Blender's window manager and hooks Blender's native <em>File → Open / Save / Save As</em> and <em>Image → Save</em> operators directly to browser File System Access pickers and downloads. Because WebGPU cannot synchronously stall the main thread for GPU readback, click-to-select viewport picking uses CPU BVH raycasts (<code>Mesh::bvh_corner_tris()</code>) and screen-space projection.</li>
+      <li><strong>Non-blocking F12 rendering</strong>: Rather than freezing the tab or paying the binary size cost of Asyncify/JSPI, F12 render jobs step across <code>requestAnimationFrame</code> ticks, render in-place inside the Image Editor instead of spawning a second OS window, remain cancellable with Escape, and read back full-HDR float render passes asynchronously via WebGPU <code>CopyTextureToBuffer</code> and <code>MapAsync</code> (plus a fix for an OpenImageIO + libpng <code>ResolutionUnit</code> bug on Emscripten so PNG saving works cleanly).</li>
+    </ul>
+
+    <h3>Inkweb: Inkscape's C++ engine in SIMD WebAssembly</h3>
+
+    <p><strong>Inkweb</strong> takes the complementary approach: compile Inkscape's real C++ vector engine—<code>SPDocument</code>, <code>Cairo</code>, <code>Pango</code>, <code>HarfBuzz</code>, <code>2Geom</code>, <code>Livarot</code>, <code>Potrace</code>, <code>LittleCMS2</code>, and <code>Fontconfig</code>—into a 12 MB SIMD WebAssembly module (<code>-msimd128</code>) running inside an ES Module Web Worker, paired with a zero-framework Vanilla JS interface.</p>
+
+    <ul>
+      <li><strong>Off-main-thread rendering</strong>: Heavy vector operations run in the Worker with zero-copy <code>ArrayBuffer</code> transfers, a 16 MB Inkscape <code>DrawingCache</code>, and SIMD dirty-rect partial Cairo viewport blitting at up to 2× Retina DPR so interactive drags stay at 60 fps.</li>
+      <li><strong>Desktop Inkscape direct manipulation</strong>: Recreates Inkscape's on-canvas interaction model—dashed selection box with scale, rotation, and skew arrows plus a draggable rotation crosshair; parametric rectangle and ellipse handles; cusp, smooth, and symmetric Bezier node editing; in-place WYSIWYG inline canvas text editing; non-destructive Live Path Effects (Fillet/Chamfer, Mirror Symmetry, Live Offset, Roughen, Bend, Envelope, Pattern Along Path); Shape Builder and Livarot boolean/fracture/flatten tools; Potrace bitmap vectorization (including K-means multi-color tracing); multi-page vector PDF and EPS export; and a <code>?</code> Command Palette.</li>
+      <li><strong>Web-native workflows &amp; lazy-loaded runtimes</strong>: Includes File System Access API local disk open/save, IndexedDB autosave, native OS clipboard paste, mobile touch gestures, and an offline PWA Service Worker (with content-hashed asset URLs to prevent JS/WASM cache mismatches across deploys). Heavier optional capabilities load on demand: PDF and Adobe Illustrator (<code>.ai</code>) vector import via PDF.js, AutoCAD DXF import/export, <code>inkex</code>-compatible Python extensions via Pyodide, and serverless real-time collaboration over <code>BroadcastChannel</code> and WebRTC DataChannels.</li>
+    </ul>
+
+    <h3>Rebranding and open source</h3>
+
+    <p>While Blender (GNU GPL v3) and Inkscape (GNU GPL v2+) are free and open-source software, their names and official logos are registered trademarks of the Blender Foundation and the Software Freedom Conservancy / Inkscape Project. Both unofficial ports are therefore rebranded as <strong>BlendWeb</strong> and <strong>Inkweb</strong> with original icons, clear non-affiliation notices, and full corresponding source code published on GitHub.</p>
+
+    <h3>Try them</h3>
+
+    <ul>
+      <li><strong>BlendWeb</strong> (requires a WebGPU-capable browser): <a href="https://blendweb.client-side.app/">blendweb.client-side.app</a> — source at <a href="https://github.com/client-side-apps/blender-web">github.com/client-side-apps/blender-web</a></li>
+      <li><strong>Inkweb</strong>: <a href="https://inkweb.client-side.app/">inkweb.client-side.app</a> — source at <a href="https://github.com/client-side-apps/inkscape-web">github.com/client-side-apps/inkscape-web</a></li>
+      <li>More local browser tools at <a href="https://client-side.app/">client-side.app</a></li>
+    </ul>
+
+  </article>
+</main>
+<footer>
+  <a href="/" title="Steren's labs">labs home</a>
+  -
+  <a href="https://twitter.com/intent/follow?screen_name=steren&user_id=21694917" rel=nofollow target=_blank title="Follow me on Twitter">@steren</a>
+</footer>
+</body>
+</html>
