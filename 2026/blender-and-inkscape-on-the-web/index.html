@@ -53,16 +53,16 @@
 
     <p><a href="https://www.blender.org/">Blender</a> and <a href="https://inkscape.org/">Inkscape</a> are two of the crown jewels of open-source creative software—massive native C++ codebases built over decades for desktop operating systems. As part of <a href="https://client-side.app/">client-side.app</a>, I ported both to run 100% locally in the browser with WebAssembly: <strong>BlendWeb</strong> (<a href="https://blendweb.client-side.app/">blendweb.client-side.app</a>, <a href="https://github.com/client-side-apps/blender-web">GitHub</a>) and <strong>Inkweb</strong> (<a href="https://inkweb.client-side.app/">inkweb.client-side.app</a>, <a href="https://github.com/client-side-apps/inkscape-web">GitHub</a>).</p>
 
-    <figure>
-      <img src="icon.svg" alt="Browser window displaying the BlendWeb orange isometric cube-prism icon on the left and the Inkweb obsidian fountain pen nib and Bezier curve icon on the right." width="320" height="320" class="icon"/>
-      <figcaption>BlendWeb (port of Blender) and Inkweb (port of Inkscape) running side-by-side in the browser.</figcaption>
-    </figure>
-
     <p>What made tackling both projects together especially interesting is how differently their architectures map to the web platform. Blender draws its entire interface itself onto a GPU surface with no OS widget toolkit, so you can compile the whole C++ app—UI and all—straight to WebAssembly and swap in browser windowing and WebGPU backends. Inkscape's desktop UI is built on GTK, which does not map cleanly onto a browser canvas, so the better split is compiling Inkscape's real C++ vector engine to WebAssembly in a Web Worker and building a lightweight web UI around it.</p>
 
     <h3>BlendWeb: Blender on WebAssembly and WebGPU</h3>
 
     <p><strong>BlendWeb</strong> compiles Blender's C++ core, Python runtime, and full GPU-drawn interface via Emscripten (94 MB stripped <code>blender.wasm</code> plus 58 MB <code>blender.data</code>) and adds two new browser backends:</p>
+
+    <figure>
+      <img src="blendweb.jpg" alt="Screenshot of BlendWeb running Blender's full interface in the browser over WebGPU, showing the 3D viewport with the selected default cube, floor grid, camera, Outliner, Properties panel, and Timeline." width="1024" height="554"/>
+      <figcaption>BlendWeb running Blender's full GPU-drawn interface in the browser over WebAssembly and WebGPU.</figcaption>
+    </figure>
 
     <ul>
       <li><strong>A full WebGPU backend</strong> (<code>source/blender/gpu/webgpu/</code>, ~7,500 lines of C++): Translates Blender's GLSL/BSL shaders through SPIR-V and Naga into WGSL at runtime. Getting Workbench and EEVEE to validate cleanly required flattening named interface blocks, switching integer object-ID reads for selection outlines to clamped <code>texelFetch</code>, adding stencil state, subpass transitions for deferred GBuffer passes, mipmap generation, storage texture format promotion, GPU-side shadow copies for aliased read/write storage buffers, and adapting EEVEE compute and vertex shaders to WGSL rules.</li>
