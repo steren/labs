@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Saving web page screenshots as SVG using custom Ladybird</title>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <meta name="color-scheme" content="light dark">
+  <meta name="view-transition" content="same-origin">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Adding resolution-independent vector SVG screenshot capture to the Ladybird browser by replaying Compositor display lists directly to SVG instead of rasterizing.">
+  <meta name="author" content="Steren">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@steren">
+  <meta name="twitter:title" content="Saving web page screenshots as SVG using custom Ladybird">
+  <meta name="twitter:image" content="https://labs.steren.fr/2026/ladybird-svg-screenshot/title.png">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Saving web page screenshots as SVG using custom Ladybird">
+  <meta property="og:image" content="https://labs.steren.fr/2026/ladybird-svg-screenshot/title.png">
+  <meta property="og:description" content="Adding resolution-independent vector SVG screenshot capture to the Ladybird browser by replaying Compositor display lists directly to SVG instead of rasterizing.">
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "Article",
+    "author": "Steren Giannini",
+    "name": "Saving web page screenshots as SVG using custom Ladybird",
+    "headline": "Saving web page screenshots as SVG using custom Ladybird",
+    "description": "Adding resolution-independent vector SVG screenshot capture to the Ladybird browser by replaying Compositor display lists directly to SVG instead of rasterizing.",
+    "image": "https://labs.steren.fr/2026/ladybird-svg-screenshot/title.png",
+    "datePublished": "2026-11-29T00:00:00Z"
+  }
+  </script>
+</head>
+<body>
+<header>
+  <h1><a href="/" rel="home">Steren's labs</a></h1>
+</header>
+<main role="main">
+  <article>
+    <header>
+      <h2>Saving web page screenshots as SVG using custom Ladybird</h2>
+      <span>
+        <time datetime="2026-11-29T00:00:00Z">2026-11-29</time>
+      </span>
+    </header>
+
+    <p>I've always wanted to save screenshots of webpages as SVG instead of <code>.png</code>. So today I figured: why not build my own version of <a href="https://ladybird.org/">Ladybird</a> with this exact feature? The fork is on the <a href="https://github.com/steren/ladybird/tree/svg-screenshots"><code>svg-screenshots</code> branch</a>.</p>
+
+    <figure>
+      <video controls playsinline preload="metadata" poster="demo-poster.jpg" src="demo.mp4" width="1280" height="720"></video>
+      <figcaption>Capturing ladybird.org as a full-page SVG in Ladybird and inspecting the vector elements in Inkscape.</figcaption>
+    </figure>
+
+    <p>Web pages are inherently well suited for vector export: layouts, borders, shapes, gradients, and typography are already vector primitives. While a browser's typical "Print as PDF" covers full-page document output, taking screenshots today only exports raster PNG images.</p>
+
+    <p>Vector SVG screenshots are useful for documentation, technical writing, presentations, UI design software (such as Figma or Inkscape), and archiving web pages or selected regions at arbitrary zoom levels without pixelation.</p>
+
+    <p>Gemini 4 Neon told me it fits the codebase well, as Ladybird already splits rendering into a structured list of vector drawing commands and already has an interactive region, visible, and full-page picker. Three hours later, I had what I wish was a default in all browsers: <em>Right click &rarr; Take Screenshot…</em> with a PNG / SVG toggle.</p>
+
+    <h3>Design</h3>
+
+    <figure>
+      <img src="screenshot-ui.png" alt="Ladybird screenshot selection overlay card displaying the prompt 'Drag to select the part of the page to save.' above a PNG/SVG segmented toggle set to SVG, a Capture Visible Page button, and a Capture Full Page button." width="444" height="124"/>
+      <figcaption>The screenshot selection overlay with the PNG / SVG toggle.</figcaption>
+    </figure>
+
+    <p>I kept the existing single <strong>Take Screenshot…</strong> entry point and added a <strong>PNG / SVG</strong> segmented toggle inside the screenshot selection overlay (defaulting to <strong>PNG</strong>), rather than adding extra context menu items. All three existing capture modes (<strong>Select Region</strong>, <strong>Capture Visible Page</strong>, and <strong>Capture Full Page</strong>) were wired to work in both PNG and SVG formats.</p>
+
+    <p>In headless mode (<code>--headless=screenshot</code>), I made it emit SVG automatically when <code>--screenshot-path</code> ends in <code>.svg</code>.</p>
+
+    <p>Looking ahead, when Ladybird later offers a <strong>File &rarr; Save As</strong> flow to export pages as <code>.html</code>, the same compositor SVG export path can be reused to offer <code>.svg</code> as an export format as well.</p>
+
+    <h3>Examples</h3>
+
+    <p>Every image below is a real SVG screenshot captured directly in Ladybird. Click any link to open the SVG in a new tab and zoom in.</p>
+
+    <figure>
+      <a href="wikipedia.svg"><img loading="lazy" src="wikipedia.svg" alt="Vector SVG screenshot of the English Wikipedia Main Page with featured article, news, history sections, and embedded photographs." width="1390" height="1314"/></a>
+      <figcaption>Visible-page capture of the Wikipedia Main Page combining vector typography and layout with embedded JPEG photos (<a href="wikipedia.svg">wikipedia.svg</a>, 425 KB).</figcaption>
+    </figure>
+
+    <figure>
+      <a href="google-region.svg"><img src="google-region.svg" alt="Vector SVG region screenshot of the Google homepage showing the Google logo, rounded search bar with icons and drop shadow, and Search and I'm Feeling Lucky buttons." width="830" height="413"/></a>
+      <figcaption>Region capture of the Google search box (<a href="google-region.svg">google-region.svg</a>, 109 KB).</figcaption>
+    </figure>
+
+    <figure>
+      <a href="cadeaux-entre-nous-full-page.svg"><img loading="lazy" src="cadeaux-entre-nous-full-page.svg" alt="Full-page vector SVG screenshot of the Cadeaux entre Nous Secret Santa website in dark mode, showing red header banner, cursive headings, feature descriptions, video player controls, and full event creation form." width="1390" height="1636"/></a>
+      <figcaption>Full-page capture of Cadeaux entre Nous with custom web fonts and form controls (<a href="cadeaux-entre-nous-full-page.svg">cadeaux-entre-nous-full-page.svg</a>, 153 KB). You can also open a full-page capture of this blog's honeycomb index: <a href="labs-full-page.svg">labs-full-page.svg</a> (13 MB).</figcaption>
+    </figure>
+
+    <h3>How it works</h3>
+
+    <p>Here's what my agent wrote:</p>
+
+    <blockquote>
+      <p>Rather than rasterizing the page into tiles, a new <code>DisplayListPlayerSVG</code> backend in <code>Services/Compositor</code> walks the resolved Rust display list and serializes each drawing command straight to SVG. Rectangles, rounded corners, paths, ellipses, gradients, clips, masks, filters, box shadows, and nested or out-of-process iframes (OOPIFs) stay vector, while preserving browser zoom, window resizes, and full scrolled document bounds. Text glyphs are extracted as HarfBuzz vector paths and deduplicated once in <code>&lt;defs&gt;</code> via <code>&lt;use&gt;</code> references, along with deduplicated clips, masks, filters, and gradients.</p>
+
+      <p>To keep output clean and compact for vector editors like Inkscape, coordinates trim trailing zeros, redundant enclosing clips and empty <code>&lt;g&gt;</code> wrappers are elided, and large fully-opaque bitmaps embed as JPEG (quality 88) while small graphics, transparent images, canvases, and color emoji stay lossless PNG. Non-sRGB CSS Color 4 gradients (<code>oklch</code>, <code>oklab</code>, <code>lab</code>, <code>hsl</code>, <code>srgb-linear</code>) sample intermediate sRGB stops via Skia to preserve browser interpolation, filters emit <code>userSpaceOnUse</code> bounds and native <code>&lt;feComposite&gt;</code> Porter-Duff operators, and 3D perspective transforms use exact projective w-division for plain geometry with Skia projective fallback for rounded shapes and text.</p>
+
+      <p>Because SVG is an active document format and OOPIFs cross Site Isolation boundaries, capture runs exclusively over the trusted browser <code>CompositorPresentationServer</code> / <code>CompositorPresentationClient</code> IPC channel so untrusted <code>WebContent</code> only flushes its display list and never receives or can forge SVG output. Inside the shared Compositor process, the serializer enforces a 64 MiB output budget, caps filter recursion depth at 64, validates capture bounds and resource lookups, and is covered by unit tests in <code>TestDisplayListPlayerSVG</code> and <code>TestScreenshotSelectionOverlay</code>.</p>
+    </blockquote>
+
+    <h3>Try it</h3>
+
+    <p>Clone the <a href="https://github.com/steren/ladybird/tree/svg-screenshots"><code>svg-screenshots</code> branch</a> of <code>steren/ladybird</code> and build Ladybird, then right-click any page &rarr; <strong>Take Screenshot…</strong> and flip the overlay toggle to <strong>SVG</strong>, or capture headlessly from the command line:</p>
+
+    <pre><code>./Meta/ladybird.py run ladybird --headless=screenshot --screenshot-path page.svg https://example.com</code></pre>
+
+    <p>I hope this feature makes it upstream, and I welcome the Ladybird maintainers to use the prototype code. <a href="https://github.com/LadybirdBrowser/ladybird/issues/16430">Issue #16430</a> has been opened to track the feature request.</p>
+
+    <p>See also <a href="https://github.com/fathyb/html2svg">fathyb/html2svg</a> for a similar project where the author built a custom Chromium container to export web pages as SVG.</p>
+
+  </article>
+</main>
+<footer>
+  <a href="/" title="Steren's labs">labs home</a>
+  -
+  <a href="https://twitter.com/intent/follow?screen_name=steren&user_id=21694917" rel=nofollow target=_blank title="Follow me on Twitter">@steren</a>
+</footer>
+</body>
+</html>
