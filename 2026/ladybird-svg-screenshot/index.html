@@ -64,14 +64,22 @@
 
     <p>Vector SVG screenshots are useful for documentation, technical writing, presentations, UI design software (such as Figma or Inkscape), and archiving web pages or selected regions at arbitrary zoom levels without pixelation.</p>
 
+    <h3>Design</h3>
+
+    <ul>
+      <li>Keep the existing single <strong>Take Screenshot…</strong> entry point rather than adding extra context menu items.</li>
+      <li>Add a <strong>PNG / SVG</strong> segmented toggle inside the screenshot selection overlay, defaulting to <strong>PNG</strong>.</li>
+      <li>Support all three existing capture modes (<strong>Select Region</strong>, <strong>Capture Visible Page</strong>, and <strong>Capture Full Page</strong>) in both PNG and SVG formats.</li>
+      <li>In headless mode (<code>--headless=screenshot</code>), emit SVG when <code>--screenshot-path</code> ends in <code>.svg</code>.</li>
+      <li><strong>Future reuse</strong>: When Ladybird later offers a <strong>File &rarr; Save As</strong> flow to export pages as <code>.html</code>, the same compositor SVG export path can be reused to offer <code>.svg</code> as an export format as well.</li>
+    </ul>
+
     <h3>How it works</h3>
 
     <p>Here's what my agent wrote about how it works:</p>
 
     <blockquote>
-      <p>The existing <strong>Take Screenshot…</strong> overlay adds a segmented <strong>PNG / SVG</strong> toggle pill (shown when saving a screenshot and omitted for issue reports that expect raster images). All three capture modes (dragged region, visible viewport, and full page) route to the vector SVG pipeline when SVG is selected, preserving browser zoom, window resizes, and full scrolled document bounds. Headless captures also emit SVG automatically whenever <code>--screenshot-path</code> ends in <code>.svg</code>.</p>
-
-      <p>Rather than rasterizing the page into tiles, a new <code>DisplayListPlayerSVG</code> backend in <code>Services/Compositor</code> walks the resolved Rust display list and serializes each drawing command straight to SVG. Rectangles, rounded corners, paths, ellipses, gradients, clips, masks, filters, box shadows, and nested or out-of-process iframes (OOPIFs) stay vector. Text glyphs are extracted as HarfBuzz vector paths and deduplicated once in <code>&lt;defs&gt;</code> via <code>&lt;use&gt;</code> references, along with deduplicated clips, masks, filters, and gradients.</p>
+      <p>Rather than rasterizing the page into tiles, a new <code>DisplayListPlayerSVG</code> backend in <code>Services/Compositor</code> walks the resolved Rust display list and serializes each drawing command straight to SVG. Rectangles, rounded corners, paths, ellipses, gradients, clips, masks, filters, box shadows, and nested or out-of-process iframes (OOPIFs) stay vector, while preserving browser zoom, window resizes, and full scrolled document bounds. Text glyphs are extracted as HarfBuzz vector paths and deduplicated once in <code>&lt;defs&gt;</code> via <code>&lt;use&gt;</code> references, along with deduplicated clips, masks, filters, and gradients.</p>
 
       <p>To keep output clean and compact for vector editors like Inkscape, coordinates trim trailing zeros, redundant enclosing clips and empty <code>&lt;g&gt;</code> wrappers are elided, and large fully-opaque bitmaps embed as JPEG (quality 88) while small graphics, transparent images, canvases, and color emoji stay lossless PNG. Non-sRGB CSS Color 4 gradients (<code>oklch</code>, <code>oklab</code>, <code>lab</code>, <code>hsl</code>, <code>srgb-linear</code>) sample intermediate sRGB stops via Skia to preserve browser interpolation, filters emit <code>userSpaceOnUse</code> bounds and native <code>&lt;feComposite&gt;</code> Porter-Duff operators, and 3D perspective transforms use exact projective w-division for plain geometry with Skia projective fallback for rounded shapes and text.</p>
 
@@ -82,7 +90,7 @@
 
     <p>Clone the <a href="https://github.com/steren/ladybird/tree/svg-screenshots"><code>svg-screenshots</code> branch</a> of <code>steren/ladybird</code> and build Ladybird, then right-click any page &rarr; <strong>Take Screenshot…</strong> and flip the overlay toggle to <strong>SVG</strong>, or capture headlessly from the command line:</p>
 
-    <pre><code>./Meta/ladybird.py run ladybird --headless --screenshot-path page.svg https://example.com</code></pre>
+    <pre><code>./Meta/ladybird.py run ladybird --headless=screenshot --screenshot-path page.svg https://example.com</code></pre>
 
   </article>
 </main>
