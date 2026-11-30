@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
-  <title>Taking Screenshots as SVG in Ladybird</title>
+  <title>Saving web page screenshots as SVG using custom Ladybird</title>
   <defs>
     <clipPath id="panel-clip">
       <rect width="400" height="400" rx="24"/>
     </clipPath>
   </defs>
   <style>
-    .font-title { font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 56px; font-weight: 700; fill: #F3F4F6; }
-    .font-accent { font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 52px; font-weight: 700; fill: #FB7185; }
-    .font-sub { font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 27px; fill: #B4BAC4; }
+    .font-title { font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 46px; font-weight: 700; fill: #F3F4F6; }
+    .font-accent { font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 46px; font-weight: 700; fill: #FB7185; }
+    .font-sub { font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 26px; fill: #B4BAC4; }
     .pill-off { font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #9CA3AF; }
     .pill-on { font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #FFFFFF; }
   </style>
@@ -86,9 +86,10 @@
   </g>
 
   <!-- Right: Title and description -->
-  <text x="556" y="254" class="font-title">Taking Screenshots</text>
-  <text x="556" y="324" class="font-accent">as SVG in Ladybird</text>
+  <text x="548" y="232" class="font-title">Saving web page</text>
+  <text x="548" y="292" class="font-title">screenshots as SVG</text>
+  <text x="548" y="352" class="font-accent">using custom Ladybird</text>
 
-  <text x="556" y="404" class="font-sub">Replaying Compositor display lists directly</text>
-  <text x="556" y="444" class="font-sub">into resolution-independent vector SVGs.</text>
+  <text x="548" y="424" class="font-sub">Replaying Compositor display lists directly</text>
+  <text x="548" y="462" class="font-sub">into resolution-independent vector SVGs.</text>
 </svg>

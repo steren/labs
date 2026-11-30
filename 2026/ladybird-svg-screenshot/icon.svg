@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <title>Taking Screenshots as SVG in Ladybird</title>
+  <title>Saving web page screenshots as SVG using custom Ladybird</title>
   <style>
     .bg { fill: #F5F4F6; }
     .win { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 4; }
