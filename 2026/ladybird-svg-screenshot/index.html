@@ -53,8 +53,6 @@
 
     <p>I've always wanted to save screenshots of webpages as SVG instead of <code>.png</code>. So today I figured: why not build my own version of <a href="https://ladybird.org/">Ladybird</a> with this exact feature? The fork is on the <a href="https://github.com/steren/ladybird/tree/svg-screenshots"><code>svg-screenshots</code> branch</a>.</p>
 
-    <p>Gemini 4 Neon told me it fits the codebase well, as Ladybird already splits rendering into a structured vector <code>DisplayList</code> and already has an interactive region, visible, and full-page picker. Three hours later, I had what I wish was a default in all browsers: <em>Right click &rarr; Take Screenshot…</em> with a PNG / SVG toggle.</p>
-
     <figure>
       <video controls playsinline preload="metadata" poster="demo-poster.jpg" src="demo.mp4" width="1280" height="720"></video>
       <figcaption>Capturing ladybird.org as a full-page SVG in Ladybird and inspecting the vector elements in Inkscape.</figcaption>
@@ -63,6 +61,8 @@
     <p>Web pages are inherently well suited for vector export: layouts, borders, shapes, gradients, and typography are already vector primitives. While a browser's typical "Print as PDF" covers full-page document output, taking screenshots today only exports raster PNG images.</p>
 
     <p>Vector SVG screenshots are useful for documentation, technical writing, presentations, UI design software (such as Figma or Inkscape), and archiving web pages or selected regions at arbitrary zoom levels without pixelation.</p>
+
+    <p>Gemini 4 Neon told me it fits the codebase well, as Ladybird already splits rendering into a structured vector <code>DisplayList</code> and already has an interactive region, visible, and full-page picker. Three hours later, I had what I wish was a default in all browsers: <em>Right click &rarr; Take Screenshot…</em> with a PNG / SVG toggle.</p>
 
     <h3>Design</h3>
 
@@ -105,7 +105,7 @@
 
     <h3>How it works</h3>
 
-    <p>Here's what my agent wrote about how it works:</p>
+    <p>Here's what my agent wrote:</p>
 
     <blockquote>
       <p>Rather than rasterizing the page into tiles, a new <code>DisplayListPlayerSVG</code> backend in <code>Services/Compositor</code> walks the resolved Rust display list and serializes each drawing command straight to SVG. Rectangles, rounded corners, paths, ellipses, gradients, clips, masks, filters, box shadows, and nested or out-of-process iframes (OOPIFs) stay vector, while preserving browser zoom, window resizes, and full scrolled document bounds. Text glyphs are extracted as HarfBuzz vector paths and deduplicated once in <code>&lt;defs&gt;</code> via <code>&lt;use&gt;</code> references, along with deduplicated clips, masks, filters, and gradients.</p>
