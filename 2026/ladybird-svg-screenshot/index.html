@@ -51,39 +51,32 @@
       </span>
     </header>
 
-    <p>Every browser lets you capture a web page as a PNG—immediately baking crisp typography, clean borders, and vector icons down to pixels. Because the <a href="https://ladybird.org/">Ladybird</a> browser already records page painting into a structured Compositor display list before rasterization, I built a fork at <a href="https://github.com/steren/ladybird">github.com/steren/ladybird</a> that replays that display list directly into a resolution-independent vector SVG.</p>
+    <p>I've always wanted to save screenshots of webpages as SVG instead of <code>.png</code>. So today I figured: why not build my own version of <a href="https://ladybird.org/">Ladybird</a> with this exact feature? The fork is at <a href="https://github.com/steren/ladybird">github.com/steren/ladybird</a>.</p>
+
+    <p>Gemini 4 Neon told me it fits the codebase well, as Ladybird already splits rendering into a structured vector <code>DisplayList</code> and already has an interactive region, visible, and full-page picker. Three hours later, I had what I wish was a default in all browsers: <em>Right click &rarr; Take Screenshot…</em> with a PNG / SVG toggle.</p>
 
     <figure>
       <img src="icon.svg" alt="Illustration of a browser page framed by a screenshot selection reticle with vector Bezier nodes and an active PNG/SVG segmented toggle set to SVG." width="320" height="320" class="icon"/>
-      <figcaption>Capturing any region, visible viewport, or full web page directly as a clean vector SVG.</figcaption>
+      <figcaption>Capturing any region, visible viewport, or full web page directly as a vector SVG.</figcaption>
     </figure>
 
-    <h3>In the browser UI and headless CLI</h3>
+    <h3>How it works</h3>
 
-    <p>Instead of cluttering the context menu with a second screenshot entry, the existing <strong>Take Screenshot…</strong> overlay adds a segmented <strong>PNG / SVG</strong> toggle pill (shown when saving a screenshot, and omitted for issue-reporting screenshots that expect raster images).</p>
+    <p>Here's what my agent wrote about how it works:</p>
 
-    <p>When SVG is selected, all three capture modes—dragged region selection, visible viewport, and full page—route to the vector SVG pipeline. Full-page captures zero the root viewport scroll offset so content scrolled above the fold is never clipped, browser zoom levels scale the exported CSS dimensions accurately, and region selections rescale cleanly if the window resizes while the overlay is open. Headless captures also emit SVG automatically whenever <code>--screenshot-path</code> ends in <code>.svg</code>.</p>
+    <blockquote>
+      <p>The existing <strong>Take Screenshot…</strong> overlay adds a segmented <strong>PNG / SVG</strong> toggle pill (shown when saving a screenshot and omitted for issue reports that expect raster images). All three capture modes (dragged region, visible viewport, and full page) route to the vector SVG pipeline when SVG is selected, preserving browser zoom, window resizes, and full scrolled document bounds. Headless captures also emit SVG automatically whenever <code>--screenshot-path</code> ends in <code>.svg</code>.</p>
 
-    <h3>Replaying display lists to SVG</h3>
+      <p>Rather than rasterizing the page into tiles, a new <code>DisplayListPlayerSVG</code> backend in <code>Services/Compositor</code> walks the resolved Rust display list and serializes each drawing command straight to SVG. Rectangles, rounded corners, paths, ellipses, gradients, clips, masks, filters, box shadows, and nested or out-of-process iframes (OOPIFs) stay vector. Text glyphs are extracted as HarfBuzz vector paths and deduplicated once in <code>&lt;defs&gt;</code> via <code>&lt;use&gt;</code> references, along with deduplicated clips, masks, filters, and gradients.</p>
 
-    <p>Rather than rasterizing the page into tiles or backing stores, a new <code>DisplayListPlayerSVG</code> backend in <code>Services/Compositor</code> walks the resolved Rust display list and serializes each drawing command straight to SVG:</p>
+      <p>To keep output clean and compact for vector editors like Inkscape, coordinates trim trailing zeros, redundant enclosing clips and empty <code>&lt;g&gt;</code> wrappers are elided, and large fully-opaque bitmaps embed as JPEG (quality 88) while small graphics, transparent images, canvases, and color emoji stay lossless PNG. Non-sRGB CSS Color 4 gradients (<code>oklch</code>, <code>oklab</code>, <code>lab</code>, <code>hsl</code>, <code>srgb-linear</code>) sample intermediate sRGB stops via Skia to preserve browser interpolation, filters emit <code>userSpaceOnUse</code> bounds and native <code>&lt;feComposite&gt;</code> Porter-Duff operators, and 3D perspective transforms use exact projective w-division for plain geometry with Skia projective fallback for rounded shapes and text.</p>
 
-    <ul>
-      <li><strong>Native vector primitives &amp; cross-frame replay</strong>: Rectangles, rounded corners, paths, ellipses, gradients, clips, masks, filters, box shadows, and embedded vector graphics translate directly into SVG elements. Nested and out-of-process iframe (OOPIF) contexts replay straight into the active SVG painter, keeping vector fidelity across frame boundaries.</li>
-      <li><strong>Deduplicated HarfBuzz glyph outlines</strong>: Text glyphs are extracted as vector paths via HarfBuzz and emitted once in <code>&lt;defs&gt;</code>, then referenced with <code>&lt;use&gt;</code> (skipping empty whitespace glyphs so no spurious raster fallbacks are emitted). Identical <code>&lt;clipPath&gt;</code>, <code>&lt;mask&gt;</code>, <code>&lt;filter&gt;</code>, and gradient definitions are also deduplicated with bounded memory tables.</li>
-      <li><strong>Fidelity &amp; clean vector output</strong>: Coordinates trim trailing zeros and normalize <code>-0</code>; redundant enclosing clips (like root viewport clips) and empty <code>&lt;g&gt;</code> wrappers are elided so exported files open cleanly in vector editors like Inkscape. Large fully-opaque bitmaps (photos, video frames) embed as JPEG (quality 88) to keep file sizes small, while small graphics, transparent images, canvases, and color emoji stay lossless PNG.</li>
-      <li><strong>Modern CSS features</strong>: Non-sRGB CSS Color 4 gradients (<code>oklch</code>, <code>oklab</code>, <code>lab</code>, <code>hsl</code>, <code>srgb-linear</code>) sample intermediate sRGB stops via Skia while preserving hard stops, keeping gradients 100% vector while matching browser interpolation. Filters emit <code>filterUnits="userSpaceOnUse"</code> bounds (preventing blur/shadow clipping on thin elements) and native <code>&lt;feComposite&gt;</code> Porter-Duff operators. 3D perspective transforms project plain rects and lines directly with exact w-division and fall back to Skia projective rasterization for rounded shapes and text so foreshortening is preserved.</li>
-    </ul>
-
-    <h3>Security and process boundaries</h3>
-
-    <p>SVG is an active document format, and replaying cross-origin OOPIFs into a single SVG touches Site Isolation boundaries. To keep untrusted web content out of the capture loop, SVG capture runs exclusively over the trusted browser <code>CompositorPresentationServer</code> / <code>CompositorPresentationClient</code> IPC channel: <code>WebContent</code> only flushes its display list and reports document dimensions, and never receives or can forge the resulting SVG bytes written to disk.</p>
-
-    <p>Inside the shared Compositor process, the serializer enforces a 64 MiB output budget, caps filter recursion depth at 64, validates <code>Merge</code> input counts and finite DPR/capture rectangles at the boundary, and checks resource lookups before dereferencing font or image tables—all covered by unit tests in <code>TestDisplayListPlayerSVG</code> and <code>TestScreenshotSelectionOverlay</code>.</p>
+      <p>Because SVG is an active document format and OOPIFs cross Site Isolation boundaries, capture runs exclusively over the trusted browser <code>CompositorPresentationServer</code> / <code>CompositorPresentationClient</code> IPC channel so untrusted <code>WebContent</code> only flushes its display list and never receives or can forge SVG output. Inside the shared Compositor process, the serializer enforces a 64 MiB output budget, caps filter recursion depth at 64, validates capture bounds and resource lookups, and is covered by unit tests in <code>TestDisplayListPlayerSVG</code> and <code>TestScreenshotSelectionOverlay</code>.</p>
+    </blockquote>
 
     <h3>Try it</h3>
 
-    <p>Clone <a href="https://github.com/steren/ladybird">github.com/steren/ladybird</a> and build Ladybird, then right-click any page → <strong>Take Screenshot…</strong> and flip the overlay toggle to <strong>SVG</strong>—or capture headlessly from the command line:</p>
+    <p>Clone <a href="https://github.com/steren/ladybird">github.com/steren/ladybird</a> and build Ladybird, then right-click any page &rarr; <strong>Take Screenshot…</strong> and flip the overlay toggle to <strong>SVG</strong>, or capture headlessly from the command line:</p>
 
     <pre><code>./Meta/ladybird.py run ladybird --headless --screenshot-path page.svg https://example.com</code></pre>
 
