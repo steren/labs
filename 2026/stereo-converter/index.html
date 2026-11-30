@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Stereo Converter in Rust and WebAssembly</title>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <meta name="color-scheme" content="light dark">
+  <meta name="view-transition" content="same-origin">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A lightweight Rust CLI and client-side WebAssembly web app for converting stereoscopic 3D photos between VR180, MPO, JPS, PNS, LIF, Dual Fisheye, Spatial HEIC/AVIF, Anaglyph, and Wigglegram formats.">
+  <meta name="author" content="Steren">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@steren">
+  <meta name="twitter:title" content="Stereo Converter in Rust and WebAssembly">
+  <meta name="twitter:image" content="https://labs.steren.fr/2026/stereo-converter/title.png">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Stereo Converter in Rust and WebAssembly">
+  <meta property="og:image" content="https://labs.steren.fr/2026/stereo-converter/title.png">
+  <meta property="og:description" content="A lightweight Rust CLI and client-side WebAssembly web app for converting stereoscopic 3D photos between VR180, MPO, JPS, PNS, LIF, Dual Fisheye, Spatial HEIC/AVIF, Anaglyph, and Wigglegram formats.">
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "Article",
+    "author": "Steren Giannini",
+    "name": "Stereo Converter in Rust and WebAssembly",
+    "headline": "Stereo Converter in Rust and WebAssembly",
+    "description": "A lightweight Rust CLI and client-side WebAssembly web app for converting stereoscopic 3D photos between VR180, MPO, JPS, PNS, LIF, Dual Fisheye, Spatial HEIC/AVIF, Anaglyph, and Wigglegram formats.",
+    "image": "https://labs.steren.fr/2026/stereo-converter/title.png",
+    "datePublished": "2026-11-29T00:00:00Z"
+  }
+  </script>
+</head>
+<body>
+<header>
+  <h1><a href="/" rel="home">Steren's labs</a></h1>
+</header>
+<main role="main">
+  <article>
+    <header>
+      <h2>Stereo Converter in Rust and WebAssembly</h2>
+      <span>
+        <time datetime="2026-11-29T00:00:00Z">2026-11-29</time>
+      </span>
+    </header>
+
+    <p>Five years ago I wrote <a href="/2021/stereo-img/"><code>&lt;stereo-img&gt;</code></a> to display stereoscopic 3D photos on web pages and inside VR headsets. One thing that has only gotten more fragmented since then is the zoo of 3D photo formats: depending on the camera, phone, or viewer, a stereo image might be a Google VR180 JPEG, an unprocessed Canon dual-fisheye frame, a Fujifilm or Nintendo MPO, an Apple Vision Pro or iPhone Spatial HEIC, a side-by-side or over-under layout, a cross-eyed JPS, a Leia LIF, a Looking Glass quilt, an anaglyph, or an animated wigglegram.</p>
+
+    <p>To bridge those formats without uploading personal photos to a server or juggling half a dozen legacy tools, I built <strong>stereo-converter</strong>: a fast Rust CLI and client-side WebAssembly web app with minimal dependencies. You can try it directly in your browser at <a href="https://converter.stereo-viewer.com">converter.stereo-viewer.com</a>, or inspect the source code and native binaries at <a href="https://github.com/steren/stereo-converter">github.com/steren/stereo-converter</a>.</p>
+
+    <figure>
+      <img src="icon.svg" alt="Stereo Converter diagram showing two circular cyan and coral dual-fisheye lenses converting down into a unified stereoscopic 3D landscape frame." width="320" height="320" class="icon"/>
+      <figcaption>Converting stereoscopic 3D photos between formats locally via CLI or WebAssembly.</figcaption>
+    </figure>
+
+    <h3>Formats and automatic detection</h3>
+
+    <p>By default (<code>--from auto</code>), <code>stereo-converter</code> inspects container signatures, XMP/EXIF/MPF/JPS/<code>sTER</code>/LIF/ISOBMFF metadata, animation frames, filename hints, and pixel heuristics to detect what kind of stereo photo you gave it—and explicitly rejects non-stereo portrait depth maps (Google <code>GDepth</code>, Apple Portrait MPF, HEIC/AVIF <code>auxC</code>, and RGB-D composites) so they are never misclassified as stereo pairs.</p>
+
+    <ul>
+      <li><strong>Stereo containers</strong>: Google VR180 / Cardboard VR Photos (<code>.vr.jpg</code>, <code>.PANO.jpg</code> with <code>GPano</code> and Extended XMP <code>GImage:Data</code>), MPO (<code>APP2</code> <code>MPF\0</code>), JPS (<code>APP3</code> <code>_JPSJPS_</code>), PNS / PNG <code>sTER</code> (with CRC-32 validation and Adam7 padding), Leia Image Format (<code>.lif.jpg</code>), and separate Left/Right pairs.</li>
+      <li><strong>Flat &amp; display layouts</strong>: Full and half Side-by-Side, full and half Top-Bottom, Row and Column Interlaced (lossless PNG), Anaglyph (5 color schemes, auto-detected via edge correlation), and Animated Wigglegrams (GIF, APNG, or animated WebP in; looping 2-frame GIF out).</li>
+      <li><strong>Camera &amp; spatial inputs</strong>: Dual Circular Fisheye (with calibrated profiles for Canon RF 5.2mm 180° and RF-S 3.9mm ~150° lenses, sub-pixel vertical alignment via normalized cross-correlation, and fused equirectangular dewarping), Looking Glass Quilts (<code>_qs&lt;Cols&gt;x&lt;Rows&gt;a&lt;Aspect&gt;</code>), and Spatial AVIF / HEIC (ISO/IEC 23008-12 <code>grpl</code>/<code>ster</code> entity groups).</li>
+    </ul>
+
+    <h3>Client-side WebAssembly app</h3>
+
+    <p>The web app at <a href="https://converter.stereo-viewer.com">converter.stereo-viewer.com</a> runs the exact same Rust conversion engine inside a Web Worker. Photos are decoded, converted, and saved 100% locally in your browser and never leave your machine.</p>
+
+    <p>Dropping an image converts it immediately onto a full-viewport stage with a draggable, collapsible translucent control panel. You can switch between Output, Side-by-Side, Left, Right, and Anaglyph preview modes, with synchronized dual-eye scroll-wheel zoom and drag panning to check alignment. In browsers that support the File System Access API, you can also open an entire folder, batch-convert its photos, and write the outputs directly to a chosen folder on disk.</p>
+
+    <h3>Under the hood</h3>
+
+    <p>A few engineering choices keep the tool small, fast, and self-contained:</p>
+
+    <ul>
+      <li><strong>Minimal dependencies and zero-bloat WASM</strong>: The Rust crate has only two direct dependencies (<code>image</code> with pure-Rust JPEG, PNG, GIF, and WebP codecs, plus <code>jpeg-encoder</code>). CLI argument parsing, Base64, MD5, JPEG XMP/EXIF, PNG <code>sTER</code>, MPO, LIF, and ISOBMFF box parsing are all implemented directly in pure Rust. The WebAssembly build compiles with SIMD128 and LTO to a ~1.1 MB <code>.wasm</code> file over a hand-written <code>extern "C"</code> ABI—no <code>wasm-bindgen</code>, no <code>wasm-pack</code>, no JavaScript bundler, and zero frontend npm packages.</li>
+      <li><strong>Lossless fast paths</strong>: Converting between JPEG stereo containers (<code>vr180</code>, <code>mpo</code>, <code>lif</code>, and <code>pair</code>) repackages the raw left and right JPEG streams without decoding or re-encoding a single pixel unless you explicitly pass <code>-q</code>. On the native CLI, large side-by-side, top-bottom, and JPS JPEGs can also be split losslessly on MCU boundaries via <code>jpegtran</code>, and batch runs fan out across all CPU cores.</li>
+      <li><strong>Pure-Rust Spatial HEIC &amp; AVIF splitting</strong>: Rather than shipping multi-megabyte HEVC or AV1 decoders inside WebAssembly, the pure-Rust ISOBMFF parser locates the <code>grpl</code>/<code>ster</code> eye items and patches the container's <code>pitm</code> (primary item) box to produce two single-eye blobs. The browser then decodes each eye natively with <code>createImageBitmap</code>, while the native CLI delegates directly to <code>heif-convert</code> or <code>avifdec</code>.</li>
+    </ul>
+
+    <h3>Try it</h3>
+
+    <p>Try the browser app at <a href="https://converter.stereo-viewer.com">converter.stereo-viewer.com</a>, or download a prebuilt native CLI binary for Linux, macOS, or Windows from <a href="https://github.com/steren/stereo-converter/releases">GitHub Releases</a> (or build it yourself with <code>cargo build --release</code>):</p>
+
+    <pre><code># Auto-detect input format and convert to VR180 (&lt;stem&gt;.vr.jpg)
+stereo-converter photo.mpo
+
+# Dewarp a Canon Dual Fisheye frame directly to VR180
+stereo-converter canon-eos-r5-dual-fisheye.jpg -o canon.vr.jpg
+
+# Convert a VR180 photo to MPO, Anaglyph, or animated Wigglegram GIF
+stereo-converter mirage.vr.jpg -t wigglegram
+
+# Batch-convert a folder in parallel across CPU cores
+stereo-converter --out-dir converted/ *.mpo</code></pre>
+
+  </article>
+</main>
+<footer>
+  <a href="/" title="Steren's labs">labs home</a>
+  -
+  <a href="https://twitter.com/intent/follow?screen_name=steren&user_id=21694917" rel=nofollow target=_blank title="Follow me on Twitter">@steren</a>
+</footer>
+</body>
+</html>

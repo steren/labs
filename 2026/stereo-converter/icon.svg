@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Stereo Converter</title>
+  <defs>
+    <linearGradient id="accent-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4285F4"/>
+      <stop offset="55%" stop-color="#9B72CB"/>
+      <stop offset="100%" stop-color="#D96570"/>
+    </linearGradient>
+    <clipPath id="left-lens-clip">
+      <circle cx="192" cy="176" r="40"/>
+    </clipPath>
+    <clipPath id="right-lens-clip">
+      <circle cx="320" cy="176" r="40"/>
+    </clipPath>
+    <clipPath id="output-card-clip">
+      <rect x="120" y="302" width="272" height="104" rx="18"/>
+    </clipPath>
+  </defs>
+  <style>
+    .bg { fill: #F3F6FB; }
+    .card { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 5; }
+    .divider { stroke: #CBD5E1; stroke-width: 4; stroke-dasharray: 6 6; }
+    .lens-bg { fill: #0F172A; }
+    .left-stroke { stroke: #0284C7; fill: none; }
+    .right-stroke { stroke: #E11D48; fill: none; }
+    .left-grid { stroke: #38BDF8; stroke-opacity: 0.45; fill: none; stroke-width: 2.5; }
+    .right-grid { stroke: #FB7185; stroke-opacity: 0.45; fill: none; stroke-width: 2.5; }
+    .arrow-badge { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 4; }
+    .out-bg { fill: #0F172A; }
+    .anaglyph-left { fill: #00C2FF; fill-opacity: 0.72; }
+    .anaglyph-right { fill: #FF3B6B; fill-opacity: 0.72; }
+    .anaglyph-core { fill: #F8FAFC; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #131314; }
+      .card { fill: #1E1F20; stroke: #3C4043; }
+      .divider { stroke: #3C4043; }
+      .lens-bg { fill: #0B0C0E; }
+      .left-stroke { stroke: #38BDF8; }
+      .right-stroke { stroke: #FB7185; }
+      .arrow-badge { fill: #1E1F20; stroke: #3C4043; }
+      .out-bg { fill: #0B0C0E; }
+    }
+  </style>
+
+  <!-- Solid opaque background (no transparency) -->
+  <rect width="512" height="512" class="bg"/>
+
+  <!-- Top card: Dual-fisheye / side-by-side stereo input -->
+  <rect x="120" y="114" width="272" height="124" rx="18" class="card"/>
+  <line x1="256" y1="126" x2="256" y2="226" class="divider"/>
+
+  <!-- Left fisheye lens (cyan) -->
+  <circle cx="192" cy="176" r="40" class="lens-bg"/>
+  <g clip-path="url(#left-lens-clip)">
+    <ellipse cx="192" cy="176" rx="18" ry="40" class="left-grid"/>
+    <ellipse cx="192" cy="176" rx="40" ry="18" class="left-grid"/>
+    <line x1="192" y1="136" x2="192" y2="216" class="left-grid"/>
+    <line x1="152" y1="176" x2="232" y2="176" class="left-grid"/>
+    <circle cx="184" cy="166" r="8" fill="#38BDF8" fill-opacity="0.35"/>
+  </g>
+  <circle cx="192" cy="176" r="40" class="left-stroke" stroke-width="6"/>
+
+  <!-- Right fisheye lens (coral) -->
+  <circle cx="320" cy="176" r="40" class="lens-bg"/>
+  <g clip-path="url(#right-lens-clip)">
+    <ellipse cx="320" cy="176" rx="18" ry="40" class="right-grid"/>
+    <ellipse cx="320" cy="176" rx="40" ry="18" class="right-grid"/>
+    <line x1="320" y1="136" x2="320" y2="216" class="right-grid"/>
+    <line x1="280" y1="176" x2="360" y2="176" class="right-grid"/>
+    <circle cx="312" cy="166" r="8" fill="#FB7185" fill-opacity="0.35"/>
+  </g>
+  <circle cx="320" cy="176" r="40" class="right-stroke" stroke-width="6"/>
+
+  <!-- Center conversion badge -->
+  <circle cx="256" cy="270" r="24" class="arrow-badge"/>
+  <path d="M256 257 L256 280 M246 271 L256 282 L266 271" fill="none" stroke="url(#accent-grad)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Bottom card: Unified 3D stereoscopic / VR180 output -->
+  <rect x="120" y="302" width="272" height="104" rx="18" class="out-bg"/>
+  <g clip-path="url(#output-card-clip)">
+    <!-- Subtle horizon band -->
+    <line x1="120" y1="382" x2="392" y2="382" stroke="#334155" stroke-width="2"/>
+    <!-- Left-eye cyan parallax layer (shifted left) -->
+    <g transform="translate(-8, 0)" class="anaglyph-left">
+      <polygon points="150,382 214,322 278,382"/>
+      <polygon points="226,382 288,334 352,382"/>
+      <circle cx="326" cy="332" r="14"/>
+    </g>
+    <!-- Right-eye coral parallax layer (shifted right) -->
+    <g transform="translate(8, 0)" class="anaglyph-right">
+      <polygon points="150,382 214,322 278,382"/>
+      <polygon points="226,382 288,334 352,382"/>
+      <circle cx="326" cy="332" r="14"/>
+    </g>
+    <!-- Centered crisp overlap core -->
+    <g class="anaglyph-core" fill-opacity="0.9">
+      <polygon points="158,382 214,328 270,382"/>
+      <polygon points="234,382 288,340 344,382"/>
+      <circle cx="326" cy="332" r="10"/>
+    </g>
+  </g>
+  <rect x="120" y="302" width="272" height="104" rx="18" fill="none" stroke="url(#accent-grad)" stroke-width="5"/>
+</svg>
