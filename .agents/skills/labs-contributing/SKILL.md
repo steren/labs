@@ -138,6 +138,7 @@ To maintain the premium look and feel of the blog, high-quality vector assets ar
 ### A. Square Logo (`icon.svg`)
 The icon appears in the hexagonal list on the home page and as the tab icon. 
 - Create a square layout with standard responsive styling.
+- **Sharp Geometry**: Do not use rounded corners in generated icons or social preview cards; prefer sharp corners and crisp geometric shapes over generic rounded-card UI mockups.
 - **Background Constraint**: Generate an icon in SVG format named `icon.svg` in the new post's folder. Make sure the SVG includes a solid background (e.g., using a `<rect width="100%" height="100%" fill="...">` as the base layer) with no transparency so it is always compatible and readable on both black and white pages. Responsive light/dark styles can be achieved via media queries, but a solid background remains mandatory.
 
 **Minimal `icon.svg` Boilerplate:**
