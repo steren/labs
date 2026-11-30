@@ -75,6 +75,11 @@
 
     <p><strong>Inkweb</strong> takes the complementary approach: compile Inkscape's real C++ vector engine—<code>SPDocument</code>, <code>Cairo</code>, <code>Pango</code>, <code>HarfBuzz</code>, <code>2Geom</code>, <code>Livarot</code>, <code>Potrace</code>, <code>LittleCMS2</code>, and <code>Fontconfig</code>—into a 12 MB SIMD WebAssembly module (<code>-msimd128</code>) running inside an ES Module Web Worker, paired with a zero-framework Vanilla JS interface.</p>
 
+    <figure>
+      <img src="inkweb.jpg" alt="Screenshot of Inkweb running in the browser, showing a dark vector graphics editor with toolbars, rulers, color wheel dock, color palette strip, and a canvas displaying gradient mountains, shapes, and a glowing orange sun." width="1024" height="553"/>
+      <figcaption>Inkweb running Inkscape's Cairo, Pango, 2Geom, Livarot, and Potrace engine locally in the browser.</figcaption>
+    </figure>
+
     <ul>
       <li><strong>Off-main-thread rendering</strong>: Heavy vector operations run in the Worker with zero-copy <code>ArrayBuffer</code> transfers, a 16 MB Inkscape <code>DrawingCache</code>, and SIMD dirty-rect partial Cairo viewport blitting at up to 2× Retina DPR so interactive drags stay at 60 fps.</li>
       <li><strong>Desktop Inkscape direct manipulation</strong>: Recreates Inkscape's on-canvas interaction model—dashed selection box with scale, rotation, and skew arrows plus a draggable rotation crosshair; parametric rectangle and ellipse handles; cusp, smooth, and symmetric Bezier node editing; in-place WYSIWYG inline canvas text editing; non-destructive Live Path Effects (Fillet/Chamfer, Mirror Symmetry, Live Offset, Roughen, Bend, Envelope, Pattern Along Path); Shape Builder and Livarot boolean/fracture/flatten tools; Potrace bitmap vectorization (including K-means multi-color tracing); multi-page vector PDF and EPS export; and a <code>?</code> Command Palette.</li>
