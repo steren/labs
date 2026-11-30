@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Taking Screenshots as SVG in Ladybird</title>
+  <style>
+    .bg { fill: #F7F5F5; }
+    .page { fill: #FFFFFF; stroke: #D6D3D1; stroke-width: 4; }
+    .topbar { fill: #F1EFEF; }
+    .dot { fill: #CBD5E1; }
+    .crop { stroke: #E11D48; stroke-width: 6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .crop-dash { stroke: #E11D48; stroke-width: 3; stroke-dasharray: 8 7; fill: none; stroke-opacity: 0.5; }
+    .curve { stroke: #0284C7; stroke-width: 5; fill: none; stroke-linecap: round; }
+    .handle-line { stroke: #38BDF8; stroke-width: 2.5; stroke-dasharray: 5 4; }
+    .anchor { fill: #FFFFFF; stroke: #0284C7; stroke-width: 3.5; }
+    .shape-fill { fill: #FFE4E6; stroke: #E11D48; stroke-width: 4; }
+    .pill-bg { fill: #E7E5E4; stroke: #D6D3D1; stroke-width: 3; }
+    .pill-active { fill: #E11D48; }
+    .pill-text-off { fill: #57534E; font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 20px; font-weight: 700; }
+    .pill-text-on { fill: #FFFFFF; font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 20px; font-weight: 700; }
+    .text-line { fill: #94A3B8; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #141416; }
+      .page { fill: #1E1F24; stroke: #383B44; }
+      .topbar { fill: #272930; }
+      .dot { fill: #525663; }
+      .crop { stroke: #FB7185; }
+      .crop-dash { stroke: #FB7185; }
+      .curve { stroke: #38BDF8; }
+      .handle-line { stroke: #7DD3FC; }
+      .anchor { fill: #141416; stroke: #38BDF8; }
+      .shape-fill { fill: #4C1D2A; stroke: #FB7185; }
+      .pill-bg { fill: #262830; stroke: #3F424E; }
+      .pill-active { fill: #E11D48; }
+      .pill-text-off { fill: #9CA3AF; }
+      .pill-text-on { fill: #FFFFFF; }
+      .text-line { fill: #4B5563; }
+    }
+  </style>
+
+  <!-- Solid opaque background -->
+  <rect width="512" height="512" class="bg"/>
+
+  <!-- Browser page card inside selection frame -->
+  <rect x="132" y="132" width="248" height="196" rx="14" class="page"/>
+  <path d="M132 146 A14 14 0 0 1 146 132 L366 132 A14 14 0 0 1 380 146 L380 166 L132 166 Z" class="topbar"/>
+  <circle cx="154" cy="149" r="5" fill="#FB7185"/>
+  <circle cx="171" cy="149" r="5" fill="#FBBF24"/>
+  <circle cx="188" cy="149" r="5" fill="#34D399"/>
+
+  <!-- Minimal vector content on the captured page -->
+  <!-- Left rounded vector shape with anchor nodes -->
+  <rect x="156" y="190" width="84" height="66" rx="12" class="shape-fill"/>
+  <circle cx="198" cy="223" r="16" fill="#E11D48" fill-opacity="0.35"/>
+
+  <!-- Right vector Bezier curve with tangent handles & nodes -->
+  <line x1="262" y1="204" x2="352" y2="204" class="handle-line"/>
+  <path d="M262 252 C276 204 338 204 352 252" class="curve"/>
+  <circle cx="262" cy="204" r="5.5" class="anchor"/>
+  <circle cx="352" cy="204" r="5.5" class="anchor"/>
+  <rect x="256" y="246" width="12" height="12" rx="2" class="anchor"/>
+  <rect x="346" y="246" width="12" height="12" rx="2" class="anchor"/>
+
+  <!-- Subtle vector text bars below -->
+  <rect x="156" y="276" width="118" height="10" rx="5" class="text-line"/>
+  <rect x="156" y="296" width="76" height="10" rx="5" class="text-line" opacity="0.65"/>
+
+  <!-- Screenshot viewfinder dashed border + corner brackets -->
+  <rect x="116" y="116" width="280" height="228" rx="8" class="crop-dash"/>
+  <path d="M116 144 L116 116 L144 116" class="crop"/>
+  <path d="M368 116 L396 116 L396 144" class="crop"/>
+  <path d="M116 316 L116 344 L144 344" class="crop"/>
+  <path d="M368 344 L396 344 L396 316" class="crop"/>
+
+  <!-- PNG | SVG segmented toggle pill -->
+  <rect x="166" y="366" width="180" height="44" rx="22" class="pill-bg"/>
+  <rect x="258" y="370" width="84" height="36" rx="18" class="pill-active"/>
+  <text x="213" y="395" text-anchor="middle" class="pill-text-off">PNG</text>
+  <text x="300" y="395" text-anchor="middle" class="pill-text-on">SVG</text>
+</svg>

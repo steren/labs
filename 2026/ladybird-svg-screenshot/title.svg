@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <title>Taking Screenshots as SVG in Ladybird</title>
+  <defs>
+    <clipPath id="panel-clip">
+      <rect width="400" height="400" rx="24"/>
+    </clipPath>
+  </defs>
+  <style>
+    .font-title { font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 56px; font-weight: 700; fill: #F3F4F6; }
+    .font-accent { font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 52px; font-weight: 700; fill: #FB7185; }
+    .font-sub { font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 27px; fill: #B4BAC4; }
+    .pill-off { font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #9CA3AF; }
+    .pill-on { font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #FFFFFF; }
+  </style>
+
+  <!-- Solid opaque background -->
+  <rect width="1200" height="630" fill="#141416"/>
+  <rect x="0" y="0" width="1200" height="6" fill="#E11D48"/>
+
+  <!-- Left: Icon card -->
+  <g transform="translate(88, 115)">
+    <g clip-path="url(#panel-clip)">
+      <g transform="scale(0.78125)">
+        <rect width="512" height="512" fill="#1A1B20"/>
+
+        <!-- Browser page card -->
+        <rect x="132" y="132" width="248" height="196" rx="14" fill="#23252C" stroke="#3D404B" stroke-width="4"/>
+        <path d="M132 146 A14 14 0 0 1 146 132 L366 132 A14 14 0 0 1 380 146 L380 166 L132 166 Z" fill="#2B2E37"/>
+        <circle cx="154" cy="149" r="5" fill="#FB7185"/>
+        <circle cx="171" cy="149" r="5" fill="#FBBF24"/>
+        <circle cx="188" cy="149" r="5" fill="#34D399"/>
+
+        <!-- Vector shape & Bezier curve -->
+        <rect x="156" y="190" width="84" height="66" rx="12" fill="#4C1D2A" stroke="#FB7185" stroke-width="4"/>
+        <circle cx="198" cy="223" r="16" fill="#FB7185" fill-opacity="0.35"/>
+
+        <line x1="262" y1="204" x2="352" y2="204" stroke="#7DD3FC" stroke-width="2.5" stroke-dasharray="5 4"/>
+        <path d="M262 252 C276 204 338 204 352 252" stroke="#38BDF8" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <circle cx="262" cy="204" r="5.5" fill="#1A1B20" stroke="#38BDF8" stroke-width="3.5"/>
+        <circle cx="352" cy="204" r="5.5" fill="#1A1B20" stroke="#38BDF8" stroke-width="3.5"/>
+        <rect x="256" y="246" width="12" height="12" rx="2" fill="#1A1B20" stroke="#38BDF8" stroke-width="3.5"/>
+        <rect x="346" y="246" width="12" height="12" rx="2" fill="#1A1B20" stroke="#38BDF8" stroke-width="3.5"/>
+
+        <rect x="156" y="276" width="118" height="10" rx="5" fill="#525866"/>
+        <rect x="156" y="296" width="76" height="10" rx="5" fill="#525866" opacity="0.65"/>
+
+        <!-- Crop reticle -->
+        <rect x="116" y="116" width="280" height="228" rx="8" stroke="#FB7185" stroke-width="3" stroke-dasharray="8 7" fill="none" stroke-opacity="0.5"/>
+        <path d="M116 144 L116 116 L144 116" stroke="#FB7185" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M368 116 L396 116 L396 144" stroke="#FB7185" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M116 316 L116 344 L144 344" stroke="#FB7185" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M368 344 L396 344 L396 316" stroke="#FB7185" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- PNG | SVG pill -->
+        <rect x="166" y="366" width="180" height="44" rx="22" fill="#262830" stroke="#3F424E" stroke-width="3"/>
+        <rect x="258" y="370" width="84" height="36" rx="18" fill="#E11D48"/>
+        <text x="213" y="395" text-anchor="middle" class="pill-off">PNG</text>
+        <text x="300" y="395" text-anchor="middle" class="pill-on">SVG</text>
+      </g>
+    </g>
+    <rect width="400" height="400" rx="24" fill="none" stroke="#2D3038" stroke-width="4"/>
+  </g>
+
+  <!-- Right: Title and description -->
+  <text x="556" y="254" class="font-title">Taking Screenshots</text>
+  <text x="556" y="324" class="font-accent">as SVG in Ladybird</text>
+
+  <text x="556" y="404" class="font-sub">Replaying Compositor display lists directly</text>
+  <text x="556" y="444" class="font-sub">into resolution-independent vector SVGs.</text>
+</svg>
