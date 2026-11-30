@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <title>Porting Blender, Inkscape, and TrenchBroom to the Web</title>
+  <defs>
+    <linearGradient id="accent-bar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F97316"/>
+      <stop offset="33.3%" stop-color="#FFB347"/>
+      <stop offset="33.3%" stop-color="#38BDF8"/>
+      <stop offset="66.6%" stop-color="#2563EB"/>
+      <stop offset="66.6%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="title-accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFB347"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="inkTileBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e8eef5"/>
+    </linearGradient>
+    <linearGradient id="inkBody" x1="0.15" y1="0.05" x2="0.88" y2="0.95">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="32%" stop-color="#0f172a"/>
+      <stop offset="72%" stop-color="#020617"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="nibGloss" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#e2e8f0" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="vecBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <clipPath id="panel-clip">
+      <rect width="400" height="400" rx="24"/>
+    </clipPath>
+  </defs>
+  <style>
+    .font-title { font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 50px; font-weight: 700; fill: #F3F4F6; }
+    .font-accent { font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 50px; font-weight: 700; fill: url(#title-accent); }
+    .font-sub { font-family: Roboto, Helvetica, Arial, sans-serif; font-size: 26px; fill: #B4BAC4; }
+  </style>
+
+  <!-- Solid opaque background -->
+  <rect width="1200" height="630" fill="#141519"/>
+  <rect x="0" y="0" width="1200" height="6" fill="url(#accent-bar)"/>
+
+  <!-- Left: Icon emblem card -->
+  <g transform="translate(80, 115)">
+    <g clip-path="url(#panel-clip)">
+      <g transform="scale(0.78125)">
+        <rect width="512" height="512" fill="#1A1B22"/>
+
+        <!-- Browser window frame -->
+        <rect x="52" y="128" width="408" height="256" rx="20" fill="#20222A" stroke="#383C4A" stroke-width="5"/>
+        <path d="M52 148 A20 20 0 0 1 72 128 L440 128 A20 20 0 0 1 460 148 L460 172 L52 172 Z" fill="#282B36"/>
+        <circle cx="76" cy="150" r="6" fill="#F97316"/>
+        <circle cx="96" cy="150" r="6" fill="#38BDF8"/>
+        <circle cx="116" cy="150" r="6" fill="#10B981"/>
+        <rect x="142" y="139" width="212" height="22" rx="11" fill="#181A20" stroke="#383C4A" stroke-width="2"/>
+        <rect x="54.5" y="170" width="403" height="4" fill="url(#accent-bar)"/>
+
+        <!-- Tile 1: BlendWeb -->
+        <rect x="78" y="220" width="106" height="106" rx="22" fill="#14161B" stroke="#383C4A" stroke-width="2.5"/>
+        <g transform="translate(84, 226) scale(0.078)">
+          <path d="M 574.56,80.69 Q 600.00,66.00 625.44,80.69 L 1017.60,307.10 Q 1043.03,321.79 1017.60,336.47 L 901.98,403.22 Q 876.55,417.91 851.11,403.22 L 625.44,272.93 Q 600.00,258.24 574.56,272.93 L 348.89,403.22 Q 323.45,417.91 298.02,403.22 L 182.40,336.47 Q 156.97,321.79 182.40,307.10 Z" fill="#FFB347"/>
+          <path d="M 162.98,881.69 Q 137.54,867.00 137.54,837.63 L 137.54,384.80 Q 137.54,355.43 162.98,370.11 L 278.59,436.86 Q 304.03,451.55 304.03,480.92 L 304.03,741.51 Q 304.03,770.88 329.46,785.57 L 555.14,915.86 Q 580.58,930.55 580.58,959.92 L 580.58,1093.42 Q 580.58,1122.79 555.14,1108.10 Z" fill="#F97316"/>
+          <path d="M 1062.46,837.63 Q 1062.46,867.00 1037.02,881.68 L 644.86,1108.10 Q 619.42,1122.79 619.42,1093.42 L 619.42,959.92 Q 619.42,930.55 644.86,915.86 L 870.54,785.57 Q 895.97,770.88 895.97,741.51 L 895.97,480.92 Q 895.97,451.55 921.41,436.86 L 1037.02,370.11 Q 1062.46,355.43 1062.46,384.80 Z" fill="#D9480F"/>
+          <path d="M 582.43,343.15 Q 600.00,333.00 617.57,343.15 L 798.86,447.81 Q 816.43,457.96 798.86,468.10 L 617.57,572.77 Q 600.00,582.91 582.43,572.77 L 401.14,468.10 Q 383.57,457.96 401.14,447.81 Z" fill="#FFCC66"/>
+          <path d="M 386.34,743.65 Q 368.77,733.50 368.77,713.21 L 368.77,503.88 Q 368.77,483.59 386.34,493.73 L 567.63,598.40 Q 585.20,608.54 585.20,628.84 L 585.20,838.16 Q 585.20,858.46 567.63,848.31 Z" fill="#FF8A2B"/>
+          <path d="M 831.23,713.21 Q 831.23,733.50 813.66,743.65 L 632.37,848.31 Q 614.80,858.46 614.80,838.16 L 614.80,628.84 Q 614.80,608.54 632.37,598.40 L 813.66,493.73 Q 831.23,483.59 831.23,503.88 Z" fill="#EA580C"/>
+        </g>
+
+        <!-- Tile 2: Inkweb -->
+        <g transform="translate(203, 220) scale(0.828)">
+          <rect x="2" y="2" width="124" height="124" rx="26" fill="url(#inkTileBg)" stroke="#cbd5e1" stroke-width="2.5"/>
+          <path d="M 20,56 C 34,24 94,24 108,56" fill="none" stroke="url(#vecBlue)" stroke-width="3.2" stroke-linecap="round" opacity="0.9"/>
+          <line x1="30" y1="22" x2="98" y2="22" stroke="#3584e4" stroke-width="2" stroke-dasharray="3.5 2.5" opacity="0.85"/>
+          <circle cx="30" cy="22" r="5" fill="#ffffff" stroke="#2563eb" stroke-width="2.4"/>
+          <circle cx="98" cy="22" r="5" fill="#ffffff" stroke="#2563eb" stroke-width="2.4"/>
+          <path d="M 64,21 C 66,21 90,52 94,65 C 96,72 86,84 82,91 L 46,91 C 42,84 32,72 34,65 C 38,52 62,21 64,21 Z" fill="url(#inkBody)" stroke="#020617" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M 62.5,26.5 C 55,37 42,56 39,65.5 C 38.2,68 41.5,73 45.5,78 C 47.5,67 54,48 62.5,34 Z" fill="url(#nibGloss)"/>
+          <line x1="64" y1="23" x2="64" y2="57" stroke="#f8fafc" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="64" cy="61" r="6.8" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+          <circle cx="64" cy="61" r="3.2" fill="#38bdf8"/>
+          <rect x="44" y="92" width="40" height="8" rx="4" fill="#1e293b" stroke="#020617" stroke-width="1.5"/>
+          <path d="M 30,104 C 38,99 52,102 64,102 C 76,102 90,99 98,104 C 103,107 100,113 91,114 C 79,115 74,110 64,112 C 54,114 44,116 36,113 C 28,110 26,106.5 30,104 Z" fill="url(#inkBody)"/>
+          <circle cx="105" cy="96" r="4.2" fill="#0f172a"/>
+          <rect x="59.5" y="17.5" width="9" height="9" rx="1.2" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/>
+        </g>
+
+        <!-- Tile 3: TrenchBroom -->
+        <rect x="328" y="220" width="106" height="106" rx="22" fill="#14161B" stroke="#383C4A" stroke-width="2.5"/>
+        <g transform="translate(328, 220) scale(1.152)">
+          <polygon points="46,16 74,31 46,46 18,31" fill="#34D399"/>
+          <polygon points="18,31 46,46 46,76 18,61" fill="#059669"/>
+          <polygon points="74,31 46,46 46,76 74,61" fill="#047857"/>
+          <line x1="32" y1="23.5" x2="60" y2="38.5" stroke="#A7F3D0" stroke-opacity="0.55" stroke-width="1.5"/>
+          <line x1="60" y1="23.5" x2="32" y2="38.5" stroke="#A7F3D0" stroke-opacity="0.55" stroke-width="1.5"/>
+          <line x1="18" y1="46" x2="46" y2="61" stroke="#6EE7B7" stroke-opacity="0.45" stroke-width="1.5"/>
+          <line x1="74" y1="46" x2="46" y2="61" stroke="#6EE7B7" stroke-opacity="0.35" stroke-width="1.5"/>
+          <polygon points="46,16 74,31 74,61 46,76 18,61 18,31" fill="none" stroke="#A7F3D0" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="46" cy="16" r="3.8" fill="#FBBF24" stroke="#14161B" stroke-width="1.5"/>
+          <circle cx="74" cy="31" r="3.8" fill="#FBBF24" stroke="#14161B" stroke-width="1.5"/>
+          <circle cx="18" cy="31" r="3.8" fill="#FBBF24" stroke="#14161B" stroke-width="1.5"/>
+          <circle cx="46" cy="46" r="4.2" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+        </g>
+      </g>
+    </g>
+    <rect width="400" height="400" rx="24" fill="none" stroke="#2D303A" stroke-width="4"/>
+  </g>
+
+  <!-- Right: Title and description -->
+  <text x="540" y="236" class="font-title">Blender, Inkscape &amp;</text>
+  <text x="540" y="302" class="font-title">TrenchBroom</text>
+  <text x="540" y="368" class="font-accent">on the Web</text>
+
+  <text x="540" y="438" class="font-sub">Three desktop C++ creative apps, three</text>
+  <text x="540" y="476" class="font-sub">WebAssembly porting architectures.</text>
+</svg>
