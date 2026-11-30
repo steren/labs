@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Porting Blender, Inkscape, and TrenchBroom to the Web</title>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <meta name="color-scheme" content="light dark">
+  <meta name="view-transition" content="same-origin">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Porting Inkscape, Blender, and TrenchBroom to the client-side web with Gemini 4 Neon and WebAssembly, without emulating a Linux kernel, using three different approaches.">
+  <meta name="author" content="Steren">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@steren">
+  <meta name="twitter:title" content="Porting Blender, Inkscape, and TrenchBroom to the Web">
+  <meta name="twitter:image" content="https://labs.steren.fr/2026/blender-inkscape-trenchbroom-on-the-web/title.png">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Porting Blender, Inkscape, and TrenchBroom to the Web">
+  <meta property="og:image" content="https://labs.steren.fr/2026/blender-inkscape-trenchbroom-on-the-web/title.png">
+  <meta property="og:description" content="Porting Inkscape, Blender, and TrenchBroom to the client-side web with Gemini 4 Neon and WebAssembly, without emulating a Linux kernel, using three different approaches.">
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "Article",
+    "author": "Steren Giannini",
+    "name": "Porting Blender, Inkscape, and TrenchBroom to the Web",
+    "headline": "Porting Blender, Inkscape, and TrenchBroom to the Web",
+    "description": "Porting Inkscape, Blender, and TrenchBroom to the client-side web with Gemini 4 Neon and WebAssembly, without emulating a Linux kernel, using three different approaches.",
+    "image": "https://labs.steren.fr/2026/blender-inkscape-trenchbroom-on-the-web/title.png",
+    "datePublished": "2026-11-29T00:00:00Z"
+  }
+  </script>
+</head>
+<body>
+<header>
+  <h1><a href="/" rel="home">Steren's labs</a></h1>
+</header>
+<main role="main">
+  <article>
+    <header>
+      <h2>Porting Blender, Inkscape, and TrenchBroom to the Web</h2>
+      <span>
+        <time datetime="2026-11-29T00:00:00Z">2026-11-29</time>
+      </span>
+    </header>
+
+    <p>Back in 2010 I wrote that <a href="https://blog.steren.fr/2010/02/14/native-applications-are-doomed/">native applications are doomed</a>. By that, I meant that the web platform would eventually have all the pieces required to run software equivalent to desktop native software.</p>
+
+    <p>Sixteen years later, I was curious to see how existing desktop software could be ported to the client-side web without emulating the whole Linux kernel. Using Gemini 4 Neon, I ported three open-source C++ creative apps to run 100% locally in the browser, ending up with three different approaches depending on each app's desktop stack.</p>
+
+    <h3>Inkscape (Inkweb)</h3>
+
+    <p>Compiled the headless C++ core and graphics stack to WebAssembly, replacing the GTK4 UI with a pure vanilla JS canvas UI.<br>
+    Try it at <a href="https://inkscape.client-side.app/">inkscape.client-side.app</a> (<a href="https://github.com/client-side-apps/inkweb">source</a>).</p>
+
+    <figure>
+      <img src="inkweb.svg" alt="Vector SVG screenshot of Inkweb running in the browser, showing a dark vector graphics editor with toolbars, rulers, color wheel dock, color palette strip, right-click context menu, and a canvas displaying Inkweb text with selection handles, gradient mountains, shapes, and a glowing orange sun." width="2536" height="1314"/>
+      <figcaption>Inkweb running locally in the browser.</figcaption>
+    </figure>
+
+    <p>Here's what my agent wrote about how it works:</p>
+
+    <blockquote>
+      <p>Inkscape's C++ engine (<code>SPDocument</code>, <code>Cairo</code>, <code>Pango</code>, <code>HarfBuzz</code>, <code>2Geom</code>, <code>Livarot</code>, <code>Potrace</code>, <code>LittleCMS2</code>) compiles to a 12 MB SIMD WebAssembly module running inside a Web Worker with zero-copy <code>ArrayBuffer</code> transfers and dirty-rect Cairo blitting at up to 2× DPR. The vanilla JS frontend recreates desktop manipulation (handles, Bezier nodes, inline text editing, Live Path Effects, Shape Builder, Potrace tracing, and File System Access local open/save) and lazy-loads PDF.js, Pyodide, and WebRTC collaboration on demand.</p>
+    </blockquote>
+
+    <h3>Blender (BlendWeb)</h3>
+
+    <p>Adapted the native C++ desktop app (built on OS windowing and OpenGL/Vulkan/Metal) to WebAssembly with a new WebGPU backend and frame-stepped rendering.<br>
+    Try it at <a href="https://blendweb.client-side.app/">blendweb.client-side.app</a> (<a href="https://github.com/client-side-apps/blendweb">source</a>, requires a WebGPU browser).</p>
+
+    <figure>
+      <img src="blendweb.jpg" alt="Screenshot of BlendWeb running Blender's full interface in the browser over WebGPU, showing the 3D viewport with the selected default cube, floor grid, camera, Outliner, Properties panel, and Timeline." width="1024" height="554"/>
+      <figcaption>BlendWeb running Blender's full GPU-drawn interface in the browser over WebAssembly and WebGPU.</figcaption>
+    </figure>
+
+    <p>Here's what my agent wrote:</p>
+
+    <blockquote>
+      <p>Because Blender draws its entire UI on the GPU, the full C++ app and Python runtime compile via Emscripten (94 MB stripped <code>blender.wasm</code>) behind two new browser backends: <code>GHOST_SystemWeb</code> for input and browser File System Access pickers, and a ~7,500-line C++ WebGPU backend translating GLSL/BSL shaders through SPIR-V and Naga to WGSL at runtime. Workbench and EEVEE run on WebGPU, Cycles CPU steps single-threaded on the main loop without pthreads or <code>COOP</code>/<code>COEP</code>, viewport picking uses CPU BVH raycasts, and F12 renders step across <code>requestAnimationFrame</code> with async WebGPU readback.</p>
+    </blockquote>
+
+    <h3>TrenchBroom</h3>
+
+    <p>Its C++ / Qt 6 / OpenGL stack compiled very well to WebAssembly and WebGL, keeping the entire desktop UI intact.<br>
+    Try it at <a href="https://trenchbroom.client-side.app/">trenchbroom.client-side.app</a> (<a href="https://github.com/client-side-apps/TrenchBroom-web">source</a>).</p>
+
+    <figure>
+      <img src="trenchbroom.jpg" alt="Screenshot of TrenchBroom running in the browser, showing a textured Quake courtyard level with a recessed water pool, brick pillar, entities, 3D viewport toolbar, Layers and Map Properties sidebar, and Console panel." width="1024" height="576"/>
+      <figcaption>TrenchBroom running locally in the browser over Qt 6 for WebAssembly and WebGL 2.0 with a bundled starter Quake map.</figcaption>
+    </figure>
+
+    <p>Here's what my agent wrote:</p>
+
+    <blockquote>
+      <p>Built with Emscripten and Qt 6 for WebAssembly (<code>wasm_singlethread</code>, 20 MB <code>TrenchBroom.wasm</code>), porting legacy GLSL 120 shaders to WebGL 2.0 / GLES 3.0. All 3D/2D viewports share a single offscreen WebGL 2.0 context with 4× MSAA FBOs blitted GPU-to-GPU via Canvas2D into the Qt Shadow DOM (avoiding <code>glReadPixels</code> stalls), synchronous dialogs are converted to non-blocking <code>.open()</code> flows, and the build adds Pointer Lock mouse look, IndexedDB persistence, a bundled starter Quake WAD2 pack and courtyard map, and offline PWA support.</p>
+    </blockquote>
+
+    <p>All three live alongside other local browser tools at <a href="https://client-side.app/">client-side.app</a>.</p>
+
+  </article>
+</main>
+<footer>
+  <a href="/" title="Steren's labs">labs home</a>
+  -
+  <a href="https://twitter.com/intent/follow?screen_name=steren&user_id=21694917" rel=nofollow target=_blank title="Follow me on Twitter">@steren</a>
+</footer>
+</body>
+</html>

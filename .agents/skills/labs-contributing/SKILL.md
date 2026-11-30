@@ -127,6 +127,7 @@ Use the template below to create `YYYY/[post-slug]/index.html`. Replace all plac
 ### Writing Best Practices
 - **Accessibility**: Any `<img>` tags within the blog post must have a descriptive `alt=` attribute. Do not leave it blank.
 - **Dates**: Always use **today's date** (the current local date) for any new posts. Ensure the date is formatted correctly in all locations. The `<time>` tag within the page must use the `YYYY-MM-DD` format (e.g., `YYYY-MM-DD` for display, and `YYYY-MM-DDT00:00:00Z` in JSON-LD and the datetime attribute).
+- **Punctuation**: Do not use em dashes (`—`).
 
 ---
 
