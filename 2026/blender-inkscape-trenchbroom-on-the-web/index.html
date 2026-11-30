@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <title>Porting Blender and Inkscape to the Web</title>
+  <title>Porting Blender, Inkscape, and TrenchBroom to the Web</title>
   <meta charset="UTF-8">
   <link rel="stylesheet" href="/style.css" />
   <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -9,20 +9,20 @@
   <meta name="view-transition" content="same-origin">
 
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Porting two heavyweight open-source C++ creative apps to run 100% locally in the browser with WebAssembly and WebGPU: BlendWeb (Blender) and Inkweb (Inkscape).">
+  <meta name="description" content="Porting three desktop open-source C++ creative apps to run 100% locally in the browser with WebAssembly: BlendWeb (Blender), Inkweb (Inkscape), and TrenchBroom.">
   <meta name="author" content="Steren">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@steren">
-  <meta name="twitter:title" content="Porting Blender and Inkscape to the Web">
-  <meta name="twitter:image" content="https://labs.steren.fr/2026/blender-and-inkscape-on-the-web/title.png">
+  <meta name="twitter:title" content="Porting Blender, Inkscape, and TrenchBroom to the Web">
+  <meta name="twitter:image" content="https://labs.steren.fr/2026/blender-inkscape-trenchbroom-on-the-web/title.png">
 
   <!-- Open Graph -->
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Porting Blender and Inkscape to the Web">
-  <meta property="og:image" content="https://labs.steren.fr/2026/blender-and-inkscape-on-the-web/title.png">
-  <meta property="og:description" content="Porting two heavyweight open-source C++ creative apps to run 100% locally in the browser with WebAssembly and WebGPU: BlendWeb (Blender) and Inkweb (Inkscape).">
+  <meta property="og:title" content="Porting Blender, Inkscape, and TrenchBroom to the Web">
+  <meta property="og:image" content="https://labs.steren.fr/2026/blender-inkscape-trenchbroom-on-the-web/title.png">
+  <meta property="og:description" content="Porting three desktop open-source C++ creative apps to run 100% locally in the browser with WebAssembly: BlendWeb (Blender), Inkweb (Inkscape), and TrenchBroom.">
 
   <!-- Schema.org JSON-LD -->
   <script type="application/ld+json">
@@ -30,10 +30,10 @@
     "@context": "http://schema.org",
     "@type": "Article",
     "author": "Steren Giannini",
-    "name": "Porting Blender and Inkscape to the Web",
-    "headline": "Porting Blender and Inkscape to the Web",
-    "description": "Porting two heavyweight open-source C++ creative apps to run 100% locally in the browser with WebAssembly and WebGPU: BlendWeb (Blender) and Inkweb (Inkscape).",
-    "image": "https://labs.steren.fr/2026/blender-and-inkscape-on-the-web/title.png",
+    "name": "Porting Blender, Inkscape, and TrenchBroom to the Web",
+    "headline": "Porting Blender, Inkscape, and TrenchBroom to the Web",
+    "description": "Porting three desktop open-source C++ creative apps to run 100% locally in the browser with WebAssembly: BlendWeb (Blender), Inkweb (Inkscape), and TrenchBroom.",
+    "image": "https://labs.steren.fr/2026/blender-inkscape-trenchbroom-on-the-web/title.png",
     "datePublished": "2026-11-29T00:00:00Z"
   }
   </script>
@@ -45,19 +45,25 @@
 <main role="main">
   <article>
     <header>
-      <h2>Porting Blender and Inkscape to the Web</h2>
+      <h2>Porting Blender, Inkscape, and TrenchBroom to the Web</h2>
       <span>
         <time datetime="2026-11-29T00:00:00Z">2026-11-29</time>
       </span>
     </header>
 
-    <p><a href="https://www.blender.org/">Blender</a> and <a href="https://inkscape.org/">Inkscape</a> are two of the crown jewels of open-source creative software—massive native C++ codebases built over decades for desktop operating systems. As part of <a href="https://client-side.app/">client-side.app</a>, I ported both to run 100% locally in the browser with WebAssembly: <strong>BlendWeb</strong> (<a href="https://blendweb.client-side.app/">blendweb.client-side.app</a>, <a href="https://github.com/client-side-apps/blender-web">GitHub</a>) and <strong>Inkweb</strong> (<a href="https://inkweb.client-side.app/">inkweb.client-side.app</a>, <a href="https://github.com/client-side-apps/inkscape-web">GitHub</a>).</p>
+    <p><a href="https://www.blender.org/">Blender</a>, <a href="https://inkscape.org/">Inkscape</a>, and <a href="https://trenchbroom.github.io/">TrenchBroom</a> are three beloved open-source native C++ creative tools built for the desktop. As part of <a href="https://client-side.app/">client-side.app</a>, I ported all three to run 100% locally in the browser with WebAssembly: <strong>BlendWeb</strong> (<a href="https://blendweb.client-side.app/">blendweb.client-side.app</a>), <strong>Inkweb</strong> (<a href="https://inkweb.client-side.app/">inkweb.client-side.app</a>), and <strong>TrenchBroom</strong> (<a href="https://trenchbroom.client-side.app/">trenchbroom.client-side.app</a>).</p>
 
-    <p>What made tackling both projects together especially interesting is how differently their architectures map to the web platform. Blender draws its entire interface itself onto a GPU surface with no OS widget toolkit, so you can compile the whole C++ app—UI and all—straight to WebAssembly and swap in browser windowing and WebGPU backends. Inkscape's desktop UI is built on GTK, which does not map cleanly onto a browser canvas, so the better split is compiling Inkscape's real C++ vector engine to WebAssembly in a Web Worker and building a lightweight web UI around it.</p>
+    <p>What made tackling all three together so interesting is how completely each app's desktop UI toolkit dictated its WebAssembly porting strategy:</p>
+
+    <ul>
+      <li><strong>Blender</strong> draws its entire interface itself onto a GPU surface with no OS widget toolkit → compile the entire C++ app (UI and all) to WebAssembly and write a new <strong>WebGPU</strong> backend.</li>
+      <li><strong>Inkscape</strong> uses GTK for its desktop chrome, which does not map cleanly onto a browser canvas → compile Inkscape's C++ vector engine to <strong>SIMD WebAssembly</strong> inside a Web Worker and build a zero-framework <strong>Vanilla JS</strong> UI around it.</li>
+      <li><strong>TrenchBroom</strong> is built on Qt 6 and OpenGL → compile the whole desktop Qt app with <strong>Qt 6 for WebAssembly</strong> and migrate its OpenGL renderer to <strong>WebGL 2.0</strong>.</li>
+    </ul>
 
     <h3>BlendWeb: Blender on WebAssembly and WebGPU</h3>
 
-    <p><strong>BlendWeb</strong> compiles Blender's C++ core, Python runtime, and full GPU-drawn interface via Emscripten (94 MB stripped <code>blender.wasm</code> plus 58 MB <code>blender.data</code>) and adds two new browser backends:</p>
+    <p><strong>BlendWeb</strong> compiles Blender's C++ core, Python runtime, and full GPU-drawn interface via Emscripten (94 MB stripped <code>blender.wasm</code> plus 58 MB <code>blender.data</code>) and plugs in browser windowing and WebGPU backends:</p>
 
     <figure>
       <img src="blendweb.jpg" alt="Screenshot of BlendWeb running Blender's full interface in the browser over WebGPU, showing the 3D viewport with the selected default cube, floor grid, camera, Outliner, Properties panel, and Timeline." width="1024" height="554"/>
@@ -86,15 +92,31 @@
       <li><strong>Web-native workflows &amp; lazy-loaded runtimes</strong>: Includes File System Access API local disk open/save, IndexedDB autosave, native OS clipboard paste, mobile touch gestures, and an offline PWA Service Worker (with content-hashed asset URLs to prevent JS/WASM cache mismatches across deploys). Heavier optional capabilities load on demand: PDF and Adobe Illustrator (<code>.ai</code>) vector import via PDF.js, AutoCAD DXF import/export, <code>inkex</code>-compatible Python extensions via Pyodide, and serverless real-time collaboration over <code>BroadcastChannel</code> and WebRTC DataChannels.</li>
     </ul>
 
+    <h3>TrenchBroom: Qt 6 for WebAssembly and WebGL 2.0</h3>
+
+    <p><strong>TrenchBroom</strong> is a cross-platform 3D level editor for Quake-engine games written in C++ with Qt 6 and OpenGL. Because Qt ships an official WebAssembly target (<code>wasm_singlethread</code>), the port compiles TrenchBroom's entire desktop UI and editing engine directly via Emscripten and Qt 6 into a 20 MB <code>TrenchBroom.wasm</code> (plus 2.9 MB <code>TrenchBroom.data</code>).</p>
+
+    <figure>
+      <img src="trenchbroom.jpg" alt="Screenshot of TrenchBroom running in the browser, showing a textured Quake courtyard level with a recessed water pool, brick pillar, entities, 3D viewport toolbar, Layers and Map Properties sidebar, and Console panel." width="1024" height="576"/>
+      <figcaption>TrenchBroom's full Qt 6 interface and 3D level viewport running locally in the browser over WebGL 2.0 with a bundled starter Quake map.</figcaption>
+    </figure>
+
+    <ul>
+      <li><strong>GLSL 120 to WebGL 2.0 / GLES 3.0</strong>: Ported all shaders to dual GLSL 330 core / GLSL 300 es, concatenated multi-file shader stages into single shader objects as WebGL 2.0 requires, and replaced legacy <code>QOpenGLFunctions_2_1</code> fixed-function paths with direct GLES3 dispatch, default VAOs, and quad-to-triangle EBOs.</li>
+      <li><strong>Zero-readback 4× MSAA viewports</strong>: WebGL does not support sharing GPU resources (shaders, VBOs, textures) across separate contexts, so multiple <code>QOpenGLWidget</code>s cannot share a scene. Instead, all viewports render through a single shared offscreen WebGL 2.0 context into 4× MSAA renderbuffer FBOs, resolved and blitted GPU-to-GPU via Canvas2D <code>drawImage()</code> onto per-viewport overlay canvases inside the Qt window's Shadow DOM—eliminating <code>glReadPixels()</code> CPU stalls while preserving Qt menu and dialog z-ordering.</li>
+      <li><strong>Single-threaded Qt WASM &amp; browser polish</strong>: Converted synchronous <code>QDialog::exec()</code>, <code>QFileDialog</code>, and <code>QMessageBox</code> calls to non-blocking <code>.open()</code> flows; replaced FreeImage with <code>stb_image</code> plus custom PCX/BMP decoders and built with <code>-Oz</code>; wired HTML5 Pointer Lock for 3D fly-mode mouse look; added IndexedDB (<code>IDBFS</code>) persistence, drag-and-drop <code>.map</code>/<code>.wad</code>/<code>.fgd</code>/<code>.pak</code>/<code>.pk3</code> import, a bundled 19-texture Quake starter WAD2 pack and courtyard sample map so first-time visitors open straight into a textured 3D level, and offline PWA installability with <code>.map</code> file handlers.</li>
+    </ul>
+
     <h3>Rebranding and open source</h3>
 
-    <p>While Blender (GNU GPL v3) and Inkscape (GNU GPL v2+) are free and open-source software, their names and official logos are registered trademarks of the Blender Foundation and the Software Freedom Conservancy / Inkscape Project. Both unofficial ports are therefore rebranded as <strong>BlendWeb</strong> and <strong>Inkweb</strong> with original icons, clear non-affiliation notices, and full corresponding source code published on GitHub.</p>
+    <p>All three ports are free and open-source software with full source code published on GitHub. Because the Blender and Inkscape names and official logos are registered trademarks of the Blender Foundation and the Software Freedom Conservancy / Inkscape Project, those two unofficial ports are rebranded as <strong>BlendWeb</strong> and <strong>Inkweb</strong> with original icons and clear non-affiliation notices.</p>
 
     <h3>Try them</h3>
 
     <ul>
       <li><strong>BlendWeb</strong> (requires a WebGPU-capable browser): <a href="https://blendweb.client-side.app/">blendweb.client-side.app</a> — source at <a href="https://github.com/client-side-apps/blender-web">github.com/client-side-apps/blender-web</a></li>
       <li><strong>Inkweb</strong>: <a href="https://inkweb.client-side.app/">inkweb.client-side.app</a> — source at <a href="https://github.com/client-side-apps/inkscape-web">github.com/client-side-apps/inkscape-web</a></li>
+      <li><strong>TrenchBroom</strong>: <a href="https://trenchbroom.client-side.app/">trenchbroom.client-side.app</a> — source at <a href="https://github.com/client-side-apps/TrenchBroom-web">github.com/client-side-apps/TrenchBroom-web</a></li>
       <li>More local browser tools at <a href="https://client-side.app/">client-side.app</a></li>
     </ul>
 
