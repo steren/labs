@@ -9,7 +9,7 @@
   <meta name="view-transition" content="same-origin">
 
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Porting three desktop open-source C++ creative apps to run 100% locally in the browser with WebAssembly: BlendWeb (Blender), Inkweb (Inkscape), and TrenchBroom.">
+  <meta name="description" content="Porting three desktop open-source C++ creative apps to run 100% locally in the browser with Gemini 4 Neon and WebAssembly: BlendWeb (Blender), Inkweb (Inkscape), and TrenchBroom.">
   <meta name="author" content="Steren">
 
   <!-- Twitter Card -->
@@ -22,7 +22,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="Porting Blender, Inkscape, and TrenchBroom to the Web">
   <meta property="og:image" content="https://labs.steren.fr/2026/blender-inkscape-trenchbroom-on-the-web/title.png">
-  <meta property="og:description" content="Porting three desktop open-source C++ creative apps to run 100% locally in the browser with WebAssembly: BlendWeb (Blender), Inkweb (Inkscape), and TrenchBroom.">
+  <meta property="og:description" content="Porting three desktop open-source C++ creative apps to run 100% locally in the browser with Gemini 4 Neon and WebAssembly: BlendWeb (Blender), Inkweb (Inkscape), and TrenchBroom.">
 
   <!-- Schema.org JSON-LD -->
   <script type="application/ld+json">
@@ -32,7 +32,7 @@
     "author": "Steren Giannini",
     "name": "Porting Blender, Inkscape, and TrenchBroom to the Web",
     "headline": "Porting Blender, Inkscape, and TrenchBroom to the Web",
-    "description": "Porting three desktop open-source C++ creative apps to run 100% locally in the browser with WebAssembly: BlendWeb (Blender), Inkweb (Inkscape), and TrenchBroom.",
+    "description": "Porting three desktop open-source C++ creative apps to run 100% locally in the browser with Gemini 4 Neon and WebAssembly: BlendWeb (Blender), Inkweb (Inkscape), and TrenchBroom.",
     "image": "https://labs.steren.fr/2026/blender-inkscape-trenchbroom-on-the-web/title.png",
     "datePublished": "2026-11-29T00:00:00Z"
   }
@@ -51,61 +51,66 @@
       </span>
     </header>
 
-    <p><a href="https://www.blender.org/">Blender</a>, <a href="https://inkscape.org/">Inkscape</a>, and <a href="https://trenchbroom.github.io/">TrenchBroom</a> are three beloved open-source native C++ creative tools built for the desktop. As part of <a href="https://client-side.app/">client-side.app</a>, I ported all three to run 100% locally in the browser with WebAssembly: <strong>BlendWeb</strong> (<a href="https://blendweb.client-side.app/">blendweb.client-side.app</a>), <strong>Inkweb</strong> (<a href="https://inkweb.client-side.app/">inkweb.client-side.app</a>), and <strong>TrenchBroom</strong> (<a href="https://trenchbroom.client-side.app/">trenchbroom.client-side.app</a>).</p>
+    <p><a href="https://www.blender.org/">Blender</a>, <a href="https://inkscape.org/">Inkscape</a>, and <a href="https://trenchbroom.github.io/">TrenchBroom</a> are three beloved open-source native C++ creative tools built for the desktop. As part of <a href="https://client-side.app/">client-side.app</a>, I built WebAssembly ports of all three using <strong>Gemini 4 Neon</strong> so they run 100% locally in the browser: <strong>BlendWeb</strong> (<a href="https://blendweb.client-side.app/">blendweb.client-side.app</a>), <strong>Inkweb</strong> (<a href="https://inkweb.client-side.app/">inkweb.client-side.app</a>), and <strong>TrenchBroom</strong> (<a href="https://trenchbroom.client-side.app/">trenchbroom.client-side.app</a>).</p>
 
-    <p>What made tackling all three together so interesting is how completely each app's desktop UI toolkit dictated its WebAssembly porting strategy:</p>
-
-    <ul>
-      <li><strong>Blender</strong> draws its entire interface itself onto a GPU surface with no OS widget toolkit → compile the entire C++ app (UI and all) to WebAssembly and write a new <strong>WebGPU</strong> backend.</li>
-      <li><strong>Inkscape</strong> uses GTK for its desktop chrome, which does not map cleanly onto a browser canvas → compile Inkscape's C++ vector engine to <strong>SIMD WebAssembly</strong> inside a Web Worker and build a zero-framework <strong>Vanilla JS</strong> UI around it.</li>
-      <li><strong>TrenchBroom</strong> is built on Qt 6 and OpenGL → compile the whole desktop Qt app with <strong>Qt 6 for WebAssembly</strong> and migrate its OpenGL renderer to <strong>WebGL 2.0</strong>.</li>
-    </ul>
+    <p>Each app ended up taking a completely different path to the browser depending on its desktop UI toolkit: Blender draws its entire interface itself onto a GPU surface, Inkscape uses GTK, and TrenchBroom is built on Qt 6 and OpenGL.</p>
 
     <h3>BlendWeb: Blender on WebAssembly and WebGPU</h3>
 
-    <p><strong>BlendWeb</strong> compiles Blender's C++ core, Python runtime, and full GPU-drawn interface via Emscripten (94 MB stripped <code>blender.wasm</code> plus 58 MB <code>blender.data</code>) and plugs in browser windowing and WebGPU backends:</p>
+    <p><strong>BlendWeb</strong> runs Blender's full interface—Workbench, EEVEE, and Cycles CPU—directly in a browser tab over WebAssembly and WebGPU.</p>
 
     <figure>
       <img src="blendweb.jpg" alt="Screenshot of BlendWeb running Blender's full interface in the browser over WebGPU, showing the 3D viewport with the selected default cube, floor grid, camera, Outliner, Properties panel, and Timeline." width="1024" height="554"/>
       <figcaption>BlendWeb running Blender's full GPU-drawn interface in the browser over WebAssembly and WebGPU.</figcaption>
     </figure>
 
-    <ul>
-      <li><strong>A full WebGPU backend</strong> (<code>source/blender/gpu/webgpu/</code>, ~7,500 lines of C++): Translates Blender's GLSL/BSL shaders through SPIR-V and Naga into WGSL at runtime. Getting Workbench and EEVEE to validate cleanly required flattening named interface blocks, switching integer object-ID reads for selection outlines to clamped <code>texelFetch</code>, adding stencil state, subpass transitions for deferred GBuffer passes, mipmap generation, storage texture format promotion, GPU-side shadow copies for aliased read/write storage buffers, and adapting EEVEE compute and vertex shaders to WGSL rules.</li>
-      <li><strong>Workbench, EEVEE, and Cycles CPU</strong>: Both Workbench and EEVEE (Material Preview and Rendered viewports) run on WebGPU. Cycles CPU runs single-threaded in WebAssembly—avoiding Emscripten pthreads and <code>COOP</code>/<code>COEP</code> header requirements—by stepping progressive path-trace samples on the main loop.</li>
-      <li><strong>Single-canvas browser UX</strong>: <code>GHOST_SystemWeb</code> bridges browser pointer, keyboard, and drag-and-drop events into Blender's window manager and hooks Blender's native <em>File → Open / Save / Save As</em> and <em>Image → Save</em> operators directly to browser File System Access pickers and downloads. Because WebGPU cannot synchronously stall the main thread for GPU readback, click-to-select viewport picking uses CPU BVH raycasts (<code>Mesh::bvh_corner_tris()</code>) and screen-space projection.</li>
-      <li><strong>Non-blocking F12 rendering</strong>: Rather than freezing the tab or paying the binary size cost of Asyncify/JSPI, F12 render jobs step across <code>requestAnimationFrame</code> ticks, render in-place inside the Image Editor instead of spawning a second OS window, remain cancellable with Escape, and read back full-HDR float render passes asynchronously via WebGPU <code>CopyTextureToBuffer</code> and <code>MapAsync</code> (plus a fix for an OpenImageIO + libpng <code>ResolutionUnit</code> bug on Emscripten so PNG saving works cleanly).</li>
-    </ul>
+    <p>I have no idea how it actually works under the hood, but here's what my agent wrote:</p>
+
+    <blockquote>
+      <p>BlendWeb compiles Blender's C++ core, Python runtime, and full GPU-drawn interface via Emscripten (94 MB stripped <code>blender.wasm</code> plus 58 MB <code>blender.data</code>) and adds two browser backends: <code>GHOST_SystemWeb</code> for input, drag-and-drop, and native File System Access open/save hooks, plus a ~7,500-line C++ WebGPU backend (<code>source/blender/gpu/webgpu/</code>) that translates Blender's GLSL/BSL shaders through SPIR-V and Naga into WGSL at runtime.</p>
+
+      <p>Getting Workbench and EEVEE to validate cleanly on WebGPU required flattening named interface blocks, switching integer object-ID reads for selection outlines to clamped <code>texelFetch</code>, adding stencil state, subpass transitions for deferred GBuffer passes, mipmap generation, storage texture format promotion, GPU-side shadow copies for aliased storage buffers, and adapting EEVEE compute and vertex shaders to WGSL rules. Cycles CPU runs single-threaded in WebAssembly without pthreads or <code>COOP</code>/<code>COEP</code> headers by stepping progressive samples on the main loop.</p>
+
+      <p>Because WebGPU cannot synchronously stall the main thread for GPU readback, click-to-select viewport picking uses CPU BVH raycasts (<code>Mesh::bvh_corner_tris()</code>) and screen-space projection. F12 render jobs step across <code>requestAnimationFrame</code> ticks without Asyncify/JSPI, render in-place inside the Image Editor, stay cancellable with Escape, and read back full-HDR float render passes asynchronously via WebGPU <code>CopyTextureToBuffer</code> and <code>MapAsync</code>.</p>
+    </blockquote>
 
     <h3>Inkweb: Inkscape's C++ engine in SIMD WebAssembly</h3>
 
-    <p><strong>Inkweb</strong> takes the complementary approach: compile Inkscape's real C++ vector engine—<code>SPDocument</code>, <code>Cairo</code>, <code>Pango</code>, <code>HarfBuzz</code>, <code>2Geom</code>, <code>Livarot</code>, <code>Potrace</code>, <code>LittleCMS2</code>, and <code>Fontconfig</code>—into a 12 MB SIMD WebAssembly module (<code>-msimd128</code>) running inside an ES Module Web Worker, paired with a zero-framework Vanilla JS interface.</p>
+    <p><strong>Inkweb</strong> brings Inkscape's vector editing engine to the browser with a desktop-style interface built from scratch in Vanilla JS.</p>
 
     <figure>
       <img src="inkweb.svg" alt="Vector SVG screenshot of Inkweb running in the browser, showing a dark vector graphics editor with toolbars, rulers, color wheel dock, color palette strip, right-click context menu, and a canvas displaying Inkweb text with selection handles, gradient mountains, shapes, and a glowing orange sun." width="2536" height="1314"/>
       <figcaption>Inkweb running Inkscape's Cairo, Pango, 2Geom, Livarot, and Potrace engine locally in the browser (<a href="inkweb.svg">open full-size SVG</a>).</figcaption>
     </figure>
 
-    <ul>
-      <li><strong>Off-main-thread rendering</strong>: Heavy vector operations run in the Worker with zero-copy <code>ArrayBuffer</code> transfers, a 16 MB Inkscape <code>DrawingCache</code>, and SIMD dirty-rect partial Cairo viewport blitting at up to 2× Retina DPR so interactive drags stay at 60 fps.</li>
-      <li><strong>Desktop Inkscape direct manipulation</strong>: Recreates Inkscape's on-canvas interaction model—dashed selection box with scale, rotation, and skew arrows plus a draggable rotation crosshair; parametric rectangle and ellipse handles; cusp, smooth, and symmetric Bezier node editing; in-place WYSIWYG inline canvas text editing; non-destructive Live Path Effects (Fillet/Chamfer, Mirror Symmetry, Live Offset, Roughen, Bend, Envelope, Pattern Along Path); Shape Builder and Livarot boolean/fracture/flatten tools; Potrace bitmap vectorization (including K-means multi-color tracing); multi-page vector PDF and EPS export; and a <code>?</code> Command Palette.</li>
-      <li><strong>Web-native workflows &amp; lazy-loaded runtimes</strong>: Includes File System Access API local disk open/save, IndexedDB autosave, native OS clipboard paste, mobile touch gestures, and an offline PWA Service Worker (with content-hashed asset URLs to prevent JS/WASM cache mismatches across deploys). Heavier optional capabilities load on demand: PDF and Adobe Illustrator (<code>.ai</code>) vector import via PDF.js, AutoCAD DXF import/export, <code>inkex</code>-compatible Python extensions via Pyodide, and serverless real-time collaboration over <code>BroadcastChannel</code> and WebRTC DataChannels.</li>
-    </ul>
+    <p>Here's what my agent wrote about how it works:</p>
+
+    <blockquote>
+      <p>Because Inkscape's desktop chrome is built on GTK, Inkweb compiles Inkscape's real C++ vector engine—<code>SPDocument</code>, <code>Cairo</code>, <code>Pango</code>, <code>HarfBuzz</code>, <code>2Geom</code>, <code>Livarot</code>, <code>Potrace</code>, <code>LittleCMS2</code>, and <code>Fontconfig</code>—into a 12 MB SIMD WebAssembly module (<code>-msimd128</code>) running inside an ES Module Web Worker, paired with a zero-framework Vanilla JS interface.</p>
+
+      <p>Heavy vector operations run off the main thread with zero-copy <code>ArrayBuffer</code> transfers, a 16 MB Inkscape <code>DrawingCache</code>, and SIMD dirty-rect partial Cairo viewport blitting at up to 2× Retina DPR. The frontend recreates Inkscape's direct manipulation—scale, rotate, and skew handles, Bezier node editing, in-place WYSIWYG inline text editing, non-destructive Live Path Effects, Shape Builder, Livarot boolean operations, Potrace bitmap vectorization, multi-page PDF/EPS export, and a <code>?</code> Command Palette.</p>
+
+      <p>It supports File System Access API local disk open/save, IndexedDB autosave, native clipboard paste, mobile touch gestures, and offline PWA caching with content-hashed asset URLs. Heavier optional capabilities lazy-load on demand: PDF and Adobe Illustrator (<code>.ai</code>) import via PDF.js, AutoCAD DXF import/export, <code>inkex</code>-compatible Python extensions via Pyodide, and serverless real-time collaboration over <code>BroadcastChannel</code> and WebRTC DataChannels.</p>
+    </blockquote>
 
     <h3>TrenchBroom: Qt 6 for WebAssembly and WebGL 2.0</h3>
 
-    <p><strong>TrenchBroom</strong> is a cross-platform 3D level editor for Quake-engine games written in C++ with Qt 6 and OpenGL. Because Qt ships an official WebAssembly target (<code>wasm_singlethread</code>), the port compiles TrenchBroom's entire desktop UI and editing engine directly via Emscripten and Qt 6 into a 20 MB <code>TrenchBroom.wasm</code> (plus 2.9 MB <code>TrenchBroom.data</code>).</p>
+    <p><strong>TrenchBroom</strong> is a 3D level editor for Quake-engine games, ported to run straight in the browser with a bundled starter Quake map so you can start editing immediately.</p>
 
     <figure>
       <img src="trenchbroom.jpg" alt="Screenshot of TrenchBroom running in the browser, showing a textured Quake courtyard level with a recessed water pool, brick pillar, entities, 3D viewport toolbar, Layers and Map Properties sidebar, and Console panel." width="1024" height="576"/>
       <figcaption>TrenchBroom's full Qt 6 interface and 3D level viewport running locally in the browser over WebGL 2.0 with a bundled starter Quake map.</figcaption>
     </figure>
 
-    <ul>
-      <li><strong>GLSL 120 to WebGL 2.0 / GLES 3.0</strong>: Ported all shaders to dual GLSL 330 core / GLSL 300 es, concatenated multi-file shader stages into single shader objects as WebGL 2.0 requires, and replaced legacy <code>QOpenGLFunctions_2_1</code> fixed-function paths with direct GLES3 dispatch, default VAOs, and quad-to-triangle EBOs.</li>
-      <li><strong>Zero-readback 4× MSAA viewports</strong>: WebGL does not support sharing GPU resources (shaders, VBOs, textures) across separate contexts, so multiple <code>QOpenGLWidget</code>s cannot share a scene. Instead, all viewports render through a single shared offscreen WebGL 2.0 context into 4× MSAA renderbuffer FBOs, resolved and blitted GPU-to-GPU via Canvas2D <code>drawImage()</code> onto per-viewport overlay canvases inside the Qt window's Shadow DOM—eliminating <code>glReadPixels()</code> CPU stalls while preserving Qt menu and dialog z-ordering.</li>
-      <li><strong>Single-threaded Qt WASM &amp; browser polish</strong>: Converted synchronous <code>QDialog::exec()</code>, <code>QFileDialog</code>, and <code>QMessageBox</code> calls to non-blocking <code>.open()</code> flows; replaced FreeImage with <code>stb_image</code> plus custom PCX/BMP decoders and built with <code>-Oz</code>; wired HTML5 Pointer Lock for 3D fly-mode mouse look; added IndexedDB (<code>IDBFS</code>) persistence, drag-and-drop <code>.map</code>/<code>.wad</code>/<code>.fgd</code>/<code>.pak</code>/<code>.pk3</code> import, a bundled 19-texture Quake starter WAD2 pack and courtyard sample map so first-time visitors open straight into a textured 3D level, and offline PWA installability with <code>.map</code> file handlers.</li>
-    </ul>
+    <p>And for TrenchBroom, here's what my agent wrote:</p>
+
+    <blockquote>
+      <p>Because Qt ships an official WebAssembly target (<code>wasm_singlethread</code>), the port compiles TrenchBroom's entire desktop Qt 6 UI and editing engine directly via Emscripten into a 20 MB <code>TrenchBroom.wasm</code> (plus 2.9 MB <code>TrenchBroom.data</code>). All shaders were migrated from legacy GLSL 120 to dual GLSL 330 core / GLSL 300 es, concatenating multi-file shader stages into single shader objects and replacing legacy <code>QOpenGLFunctions_2_1</code> fixed-function paths with direct GLES3 dispatch, default VAOs, and quad-to-triangle EBOs.</p>
+
+      <p>Since WebGL cannot share GPU objects across separate contexts, all 3D and 2D viewports render through a single shared offscreen WebGL 2.0 context into 4× MSAA renderbuffer FBOs, resolved and blitted GPU-to-GPU via Canvas2D <code>drawImage()</code> onto per-viewport overlay canvases inside the Qt window's Shadow DOM—eliminating <code>glReadPixels()</code> CPU stalls while preserving Qt menu and dialog z-ordering.</p>
+
+      <p>Synchronous <code>QDialog::exec()</code>, <code>QFileDialog</code>, and <code>QMessageBox</code> calls were converted to non-blocking <code>.open()</code> flows for single-threaded Qt WASM. FreeImage was replaced with <code>stb_image</code> plus custom PCX/BMP decoders, and the web build adds HTML5 Pointer Lock for 3D fly-mode mouse look, IndexedDB (<code>IDBFS</code>) persistence, drag-and-drop <code>.map</code>/<code>.wad</code>/<code>.fgd</code>/<code>.pak</code>/<code>.pk3</code> import, a bundled 19-texture Quake starter WAD2 pack and courtyard sample map, and offline PWA installability with <code>.map</code> file handlers.</p>
+    </blockquote>
 
     <h3>Try them</h3>
 
