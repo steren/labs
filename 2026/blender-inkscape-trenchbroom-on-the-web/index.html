@@ -9,7 +9,7 @@
   <meta name="view-transition" content="same-origin">
 
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Porting Inkscape, Blender, and TrenchBroom to the client-side web with Gemini 4 Neon and WebAssembly—without emulating a Linux kernel—using three different approaches.">
+  <meta name="description" content="Porting Inkscape, Blender, and TrenchBroom to the client-side web with Gemini 4 Neon and WebAssembly, without emulating a Linux kernel, using three different approaches.">
   <meta name="author" content="Steren">
 
   <!-- Twitter Card -->
@@ -22,7 +22,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="Porting Blender, Inkscape, and TrenchBroom to the Web">
   <meta property="og:image" content="https://labs.steren.fr/2026/blender-inkscape-trenchbroom-on-the-web/title.png">
-  <meta property="og:description" content="Porting Inkscape, Blender, and TrenchBroom to the client-side web with Gemini 4 Neon and WebAssembly—without emulating a Linux kernel—using three different approaches.">
+  <meta property="og:description" content="Porting Inkscape, Blender, and TrenchBroom to the client-side web with Gemini 4 Neon and WebAssembly, without emulating a Linux kernel, using three different approaches.">
 
   <!-- Schema.org JSON-LD -->
   <script type="application/ld+json">
@@ -32,7 +32,7 @@
     "author": "Steren Giannini",
     "name": "Porting Blender, Inkscape, and TrenchBroom to the Web",
     "headline": "Porting Blender, Inkscape, and TrenchBroom to the Web",
-    "description": "Porting Inkscape, Blender, and TrenchBroom to the client-side web with Gemini 4 Neon and WebAssembly—without emulating a Linux kernel—using three different approaches.",
+    "description": "Porting Inkscape, Blender, and TrenchBroom to the client-side web with Gemini 4 Neon and WebAssembly, without emulating a Linux kernel, using three different approaches.",
     "image": "https://labs.steren.fr/2026/blender-inkscape-trenchbroom-on-the-web/title.png",
     "datePublished": "2026-11-29T00:00:00Z"
   }
@@ -51,7 +51,7 @@
       </span>
     </header>
 
-    <p>I was curious to see how existing desktop software could be ported to the client-side web without emulating the whole Linux kernel. Using <strong>Gemini 4 Neon</strong>, I ported three open-source C++ creative apps to run 100% locally in the browser as part of <a href="https://client-side.app/">client-side.app</a>—ending up with three different approaches depending on each app's desktop stack.</p>
+    <p>I was curious to see how existing desktop software could be ported to the client-side web without emulating the whole Linux kernel. Using Gemini 4 Neon, I ported three open-source C++ creative apps to run 100% locally in the browser as part of <a href="https://client-side.app/">client-side.app</a>, ending up with three different approaches depending on each app's desktop stack.</p>
 
     <h3>Inkscape (Inkweb)</h3>
 
@@ -65,7 +65,7 @@
     <p>Here's what my agent wrote about how it works:</p>
 
     <blockquote>
-      <p>Inkscape's C++ engine (<code>SPDocument</code>, <code>Cairo</code>, <code>Pango</code>, <code>HarfBuzz</code>, <code>2Geom</code>, <code>Livarot</code>, <code>Potrace</code>, <code>LittleCMS2</code>) compiles to a 12 MB SIMD WebAssembly module running inside a Web Worker with zero-copy <code>ArrayBuffer</code> transfers and dirty-rect Cairo blitting at up to 2× DPR. The vanilla JS frontend recreates desktop manipulation—handles, Bezier nodes, inline text editing, Live Path Effects, Shape Builder, Potrace tracing, and File System Access local open/save—and lazy-loads PDF.js, Pyodide, and WebRTC collaboration on demand.</p>
+      <p>Inkscape's C++ engine (<code>SPDocument</code>, <code>Cairo</code>, <code>Pango</code>, <code>HarfBuzz</code>, <code>2Geom</code>, <code>Livarot</code>, <code>Potrace</code>, <code>LittleCMS2</code>) compiles to a 12 MB SIMD WebAssembly module running inside a Web Worker with zero-copy <code>ArrayBuffer</code> transfers and dirty-rect Cairo blitting at up to 2× DPR. The vanilla JS frontend recreates desktop manipulation (handles, Bezier nodes, inline text editing, Live Path Effects, Shape Builder, Potrace tracing, and File System Access local open/save) and lazy-loads PDF.js, Pyodide, and WebRTC collaboration on demand.</p>
     </blockquote>
 
     <h3>Blender (BlendWeb)</h3>
