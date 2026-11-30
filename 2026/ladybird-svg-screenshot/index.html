@@ -51,7 +51,7 @@
       </span>
     </header>
 
-    <p>I've always wanted to save screenshots of webpages as SVG instead of <code>.png</code>. So today I figured: why not build my own version of <a href="https://ladybird.org/">Ladybird</a> with this exact feature? The fork is at <a href="https://github.com/steren/ladybird">github.com/steren/ladybird</a>.</p>
+    <p>I've always wanted to save screenshots of webpages as SVG instead of <code>.png</code>. So today I figured: why not build my own version of <a href="https://ladybird.org/">Ladybird</a> with this exact feature? The fork is on the <a href="https://github.com/steren/ladybird/tree/svg-screenshots"><code>svg-screenshots</code> branch</a>.</p>
 
     <p>Gemini 4 Neon told me it fits the codebase well, as Ladybird already splits rendering into a structured vector <code>DisplayList</code> and already has an interactive region, visible, and full-page picker. Three hours later, I had what I wish was a default in all browsers: <em>Right click &rarr; Take Screenshot…</em> with a PNG / SVG toggle.</p>
 
@@ -76,7 +76,7 @@
 
     <h3>Try it</h3>
 
-    <p>Clone <a href="https://github.com/steren/ladybird">github.com/steren/ladybird</a> and build Ladybird, then right-click any page &rarr; <strong>Take Screenshot…</strong> and flip the overlay toggle to <strong>SVG</strong>, or capture headlessly from the command line:</p>
+    <p>Clone the <a href="https://github.com/steren/ladybird/tree/svg-screenshots"><code>svg-screenshots</code> branch</a> of <code>steren/ladybird</code> and build Ladybird, then right-click any page &rarr; <strong>Take Screenshot…</strong> and flip the overlay toggle to <strong>SVG</strong>, or capture headlessly from the command line:</p>
 
     <pre><code>./Meta/ladybird.py run ladybird --headless --screenshot-path page.svg https://example.com</code></pre>
 
